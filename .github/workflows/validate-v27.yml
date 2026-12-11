@@ -4,7 +4,7 @@ on:
     branches: [v27-feed-validation]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -27,5 +27,15 @@ jobs:
           canonical = json.dumps([s[k] for k in ("schema","source","license","generated","hashes")], separators=(",",":"), ensure_ascii=True).encode()
           assert hashlib.sha256(canonical).hexdigest() == s["digest"]
           print(f"PASS: {len(h)} unique SHA-256 indicators, schema and digest validated. No deployment.")
+          from shutil import copyfile
+          copyfile(p, 'validated-intelligence.json')
           p.unlink()
           PY
+      - name: Retain validated snapshot on testing branch only
+        if: github.ref == 'refs/heads/v27-feed-validation'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add validated-intelligence.json
+          git diff --cached --quiet || git commit -m "Retain validated public metadata snapshot"
+          git push origin HEAD:v27-feed-validation
