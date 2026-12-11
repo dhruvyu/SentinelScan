@@ -1,0 +1,31 @@
+name: V27 live feed validation (no deployment)
+on:
+  push:
+    branches: [v27-feed-validation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate hash-only snapshot
+        run: |
+          python3 tools/publish_feed.py "$RUNNER_TEMP/intelligence.json"
+          python3 - <<'PY'
+          import os, json, re, hashlib, time
+          from pathlib import Path
+          p = Path(os.environ["RUNNER_TEMP"]) / "intelligence.json"
+          s = json.loads(p.read_text())
+          assert s["schema"] == 1 and s["source"] == "CIRCL OSINT" and s["license"] == "CC-BY-4.0"
+          h = s["hashes"]
+          assert 0 < len(h) <= 30000 and h == sorted(set(h))
+          assert all(re.fullmatch(r"[0-9a-f]{64}", x) for x in h)
+          assert abs(time.time()*1000 - s["generated"]) < 900000
+          canonical = json.dumps([s[k] for k in ("schema","source","license","generated","hashes")], separators=(",",":"), ensure_ascii=True).encode()
+          assert hashlib.sha256(canonical).hexdigest() == s["digest"]
+          print(f"PASS: {len(h)} unique SHA-256 indicators, schema and digest validated. No deployment.")
+          p.unlink()
+          PY
