@@ -1,0 +1,73 @@
+name: V27 daily intelligence and Pages
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+concurrency:
+  group: sentinelscan-production-pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch and validate public SHA-256 metadata
+        run: |
+          cp intelligence.json "$RUNNER_TEMP/intelligence.json"
+          python3 tools/publish_feed.py "$RUNNER_TEMP/intelligence.json"
+          python3 - <<'PY'
+          import os, json, re, hashlib, time
+          from pathlib import Path
+          p = Path(os.environ["RUNNER_TEMP"]) / "intelligence.json"
+          s = json.loads(p.read_text())
+          assert s["schema"] == 1 and s["source"] == "CIRCL OSINT" and s["license"] == "CC-BY-4.0"
+          h = s["hashes"]
+          assert 0 < len(h) <= 30000 and h == sorted(set(h))
+          assert all(re.fullmatch(r"[0-9a-f]{64}", x) for x in h)
+          assert abs(time.time()*1000 - s["generated"]) < 900000
+          canonical = json.dumps([s[k] for k in ("schema","source","license","generated","hashes")], separators=(",",":"), ensure_ascii=True).encode()
+          assert hashlib.sha256(canonical).hexdigest() == s["digest"]
+          assert s["generated"] > json.loads(Path("intelligence.json").read_text())["generated"]
+          print(f"PASS: {len(h)} public indicators; digest verified.")
+          PY
+          cp "$RUNNER_TEMP/intelligence.json" intelligence.json
+          cp intelligence.json v27/intelligence.json
+      - name: Preserve validated snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add intelligence.json v27/intelligence.json
+          git diff --cached --quiet || git commit -m "Refresh validated public intelligence"
+          git push origin HEAD:main
+      - name: Build static site
+        run: |
+          mkdir -p _site/v26 _site/v27
+          cp index.html scanner.html intelligence.html intelligence.json .nojekyll _site/
+          cp v26/index.html v26/scanner.html _site/v26/
+          cp v27/index.html v27/scanner.html v27/intelligence.html v27/intelligence.json _site/v27/
+          cmp _site/intelligence.json _site/v27/intelligence.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: refresh
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified website
+        id: deployment
+        uses: actions/deploy-pages@v4

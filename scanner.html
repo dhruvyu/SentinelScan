@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>SentinelScan V26 — local static file scanner</title>
+<title>SentinelScan V27 RC1 — local static file scanner</title>
 <style>
 :root{color-scheme:dark;--bg:#10141b;--panel:#1b2330;--line:#374354;--text:#edf2f8;--muted:#b4c0cf;--accent:#92c8ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:16px}h1{font-size:1.75rem;margin:8px 0}h2{font-size:1.2rem;margin:0 0 10px}h3{font-size:1rem;margin:16px 0 6px}p{margin:8px 0}.panel,article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;overflow-wrap:anywhere}.muted,small{color:var(--muted)}button,input,textarea{font:inherit;color:inherit}button,input[type=file],textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:9px;padding:10px;background:#111923}button{background:#253b55;color:var(--text);cursor:pointer;margin:6px 0}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input::file-selector-button{font:inherit;padding:9px;border:0;border-radius:6px;background:#365475;color:white;margin-right:8px}textarea{resize:vertical}label{display:block;margin:6px 0}.banner{background:#49292c;border:1px solid #ed9097;padding:12px;border-radius:9px;white-space:pre-wrap}.badge{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:4px 8px;font-weight:700;margin:3px 4px 3px 0}.low{color:#c1d0df}.medium{color:#ffd080}.high{color:#ffa0a0}.partial{color:#ffd080}progress{width:100%;height:12px;accent-color:var(--accent)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;margin:6px 0}ul{padding-left:22px}li{margin:5px 0}details{margin:12px 0}summary{cursor:pointer;padding:8px 0}#drop{border:2px dashed var(--line);padding:14px;border-radius:10px;margin-top:12px}#drop.over{border-color:var(--accent)}[hidden]{display:none!important}
@@ -21,7 +21,7 @@ body{background:var(--bg);line-height:1.55}main{max-width:850px;padding:20px 16p
 </head>
 <body>
 <main>
-<header class="masthead"><div class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3 28 8v8c0 7-5 11-12 14C9 27 4 23 4 16V8z"/><path d="m10 16 4 4 8-9"/></svg></div><div><h1>SentinelScan <small>V26</small></h1><p class="muted">Private file security</p></div></header><p class="privacyline"><span aria-hidden="true">●</span> Local analysis · No uploads</p><p class="muted">Local-first scanning. Online intelligence is not enabled. Static checks cannot certify a file as safe. Close older SentinelScan tabs before managing saved history.</p>
+<header class="masthead"><div class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3 28 8v8c0 7-5 11-12 14C9 27 4 23 4 16V8z"/><path d="m10 16 4 4 8-9"/></svg></div><div><h1>SentinelScan <small>V27 RC1</small></h1><p class="muted">Private file security</p></div></header><p class="privacyline"><span aria-hidden="true">●</span> Local analysis · No uploads</p><p class="muted">Local-first scanning. Optional public hash intelligence uses a separate updater. Static checks cannot certify a file as safe. Close older SentinelScan tabs before managing saved history.</p>
 <div id="nojs" class="banner">JavaScript is not running. Open this HTML file in a browser that permits JavaScript. A file preview or blocked scripts may prevent scanning.</div>
 <div id="error" class="banner" role="alert" hidden></div>
 <div class="statusbar"><p id="status" role="status" aria-live="polite">Ready.</p></div><div class="view" id="view-scan"><section class="panel hero"><span class="eyebrow">PRIVATE FILE ANALYSIS</span><h2>Check a file before opening it.</h2><p class="muted">Choose a file to start. Everything is inspected on this device.</p>
@@ -71,6 +71,8 @@ body{background:var(--bg);line-height:1.55}main{max-width:850px;padding:20px 16p
 <details class="panel" id="historypanel"><summary>Local scan history</summary><label><input id="historyopt" type="checkbox"> Save result summaries on this browser</label><p class="muted">Off by default. When enabled, stores up to 100 future results: file/URL name, time, verdict, score and coverage. No file contents, hashes or IoCs. Names and URLs may be sensitive. Turning this off deletes saved history across V24.1 tabs on the same origin. Protected history requires browser storage and Web Locks; otherwise it is disabled. Close older SentinelScan versions before using history.</p><p id="historystatus" role="status">History is off.</p><div id="historylist"></div><button id="historyclear" type="button">Erase history</button></details></div><div class="view" id="view-settings"><section class="panel"><span class="eyebrow">PREFERENCES</span><h2>Settings</h2><label for="themechoice">Appearance</label><select id="themechoice"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select><p class="muted" id="prefstatus">Preferences are local to this browser.</p></section><details class="panel" id="intelpanel">
 <summary>Offline threat intelligence &amp; custom signatures</summary>
 <p class="muted">Import only trusted lists. A match reflects your imported data, not independent verification. Nothing is downloaded or uploaded. Hash lists are stored in this browser when storage is available. Custom literal rules remain session-only. Stored lists are not independently verified or automatically updated.</p>
+<h3>Public intelligence cache</h3>
+<p class="muted">Hosted users can <a href="intelligence.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">open the separate intelligence updater</a>. This scanner never connects to intelligence providers. Cached indicators are checked before each file batch; manual lists stay separate. Local-file users can import a downloaded list instead.</p><p id="feedstatus" role="status">Public feed checked at scan start.</p>
 <h3>SHA-256 database</h3>
 <p class="muted">UTF-8 text, one 64-character SHA-256 per line, optionally followed by a space and label. Blank lines and # comments are ignored. Maximum 200,000 distinct hashes; 96 MiB expanded text. Gzip text is supported where the browser supports decompression. Choose merge or replace before importing.</p>
 <label for="hashdbmode">Hash import mode</label>
@@ -1507,7 +1509,7 @@ function render(r){
 }
 let busy=false;
 function setBusy(value){busy=value;for(const id of ['files','sourceurl','test','clear','check','scanmode','quickhash','hashdbfile','hashdbclear','rulesfile','rulesclear','lowmemory','benchmark','hashdbmode','folderfiles','protectrun'])$(id).disabled=value; $('hashdbbackup').disabled=value||!currentIntel.hashes.size;$('hashdbretry').disabled=value;$('progress').hidden=!value;$('progress').value=0;$('cancel').disabled=!value||!activeAbort;$('pause').disabled=!value||!activeAbort;if(!value){setPaused(false);$('pause').textContent='Pause scan';}syncModes();}
-function updateMode(){const mode=$('scanmode').value;$('quickhashlabel').hidden=mode!=='quick';$('modeinfo').textContent=mode==='quick'?(currentIntel.hashes.size?'Up to 4 MiB of distributed samples. Imported database requires full SHA-256.':'Up to 4 MiB of distributed samples. Full SHA-256 is optional.'):mode==='deep'?'All raw bytes, full SHA-256, bounded memory. Large files can take considerable time.':'Full SHA-256 and up to 16 MiB of distributed content inspection.';syncModes();}
+function updateMode(){const mode=$('scanmode').value;$('quickhashlabel').hidden=mode!=='quick';$('modeinfo').textContent=mode==='quick'?(currentIntel.hashes.size?'Up to 4 MiB of distributed samples. Imported database requires full SHA-256.':'Up to 4 MiB of distributed samples. Full SHA-256 is optional unless a cached public feed is active.'):mode==='deep'?'All raw bytes, full SHA-256, bounded memory. Large files can take considerable time.':'Full SHA-256 and up to 16 MiB of distributed content inspection.';syncModes();}
 function updateMetrics(m,phase){
  if(!m)return;
  $('scanmetrics').hidden=false;
@@ -1521,7 +1523,7 @@ function updateMetrics(m,phase){
 async function runFiles(files){
  if(busy||intelImporting||!files.length)return;
  const controller=new AbortController();activeAbort=controller;setBusy(true);let done=0;
- try{const source=$('sourceurl').value,options={mode:$('scanmode').value,hash:$('quickhash').checked,intel:currentIntel,lowMemory:$('lowmemory').checked};
+ try{const source=$('sourceurl').value,options={mode:$('scanmode').value,hash:$('quickhash').checked,intel:await effectiveIntel(controller.signal),lowMemory:$('lowmemory').checked};
  for(let i=0;i<files.length;i++){
    await pausePoint(controller.signal);
   const prefix='File '+(i+1)+' / '+files.length+': '+files[i].name;
@@ -1955,6 +1957,37 @@ function setupIntel(){
  $('rulesclear').addEventListener('click',()=>{if(busy)return;currentIntel={...currentIntel,rules:[]};stopWorker();statusLine('rulesstatus','muted','No custom rules loaded.');});
 }
 
+// V27: only local, verified public metadata is read by the scanner. No network here.
+const FEED_KEY='sentinelscan-public-feed-v27', FEED_LIMIT=30000, FEED_MAX_AGE=30*86400000;
+const FEED_LABEL='CIRCL OSINT — reported SHA-256 indicator (CC BY 4.0)';
+function feedShape(s,now=Date.now()){
+ if(!s||s.schema!==1||s.source!=='CIRCL OSINT'||s.license!=='CC-BY-4.0'||!Number.isSafeInteger(s.generated)||s.generated<=0||s.generated>now+300000||!Array.isArray(s.hashes)||!s.hashes.length||s.hashes.length>FEED_LIMIT||typeof s.digest!=='string'||!/^[a-f0-9]{64}$/.test(s.digest))throw Error('Invalid feed snapshot');
+ let last='';for(const h of s.hashes){if(typeof h!=='string'||!/^[a-f0-9]{64}$/.test(h)||h<=last)throw Error('Invalid or duplicate feed hash');last=h;}
+ return s;
+}
+async function verifyFeed(s,now=Date.now()){
+ feedShape(s,now);if(!globalThis.crypto?.subtle)throw Error('Secure digest unavailable');
+ const canonical=JSON.stringify([s.schema,s.source,s.license,s.generated,s.hashes]);
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical))),b=>b.toString(16).padStart(2,'0')).join('');
+ if(digest!==s.digest)throw Error('Snapshot digest mismatch');return {schema:s.schema,source:s.source,license:s.license,generated:s.generated,hashes:s.hashes,digest:s.digest};
+}
+function readFeedState(storage=localStorage){
+ const raw=storage.getItem(FEED_KEY);if(!raw)return {enabled:false,revision:'',snapshot:null};
+ if(raw.length>2200000)throw Error('Cache too large');const s=JSON.parse(raw);
+ if(typeof s.enabled!=='boolean'||typeof s.revision!=='string'||s.revision.length>80)throw Error('Invalid cache state');return s;
+}
+async function effectiveIntel(signal=null){
+ const base=currentIntel;const label=$('feedstatus');
+ try{
+  const state=readFeedState();if(!state.enabled||!state.snapshot){label.textContent='Automatic feed not enabled or no cached snapshot. Manual imports remain available.';return base;}
+  const snapshot=await boundedOperation(()=>verifyFeed(state.snapshot),signal,5000);
+  if(Date.now()-snapshot.generated>FEED_MAX_AGE)throw Error('Cached feed older than 30 days');
+  const latest=readFeedState();if(!latest.enabled||latest.revision!==state.revision||latest.snapshot?.digest!==snapshot.digest)throw Error('Feed settings changed; retry scan');
+  const hashes=new Map(base.hashes);let added=0;for(const h of snapshot.hashes){if(hashes.has(h))continue;if(hashes.size>=INTEL_LIMIT.hashCount)break;hashes.set(h,FEED_LABEL);added++;}
+  label.textContent=added.toLocaleString()+' additional CIRCL indicators active for this scan; snapshot '+new Date(snapshot.generated).toISOString().slice(0,10)+'. '+(hashes.size>=INTEL_LIMIT.hashCount?'Combined capacity reached.':'');
+  return {...base,hashes};
+ }catch(e){label.textContent='Public feed not used: '+e.message+'. Manual imports remain available.';return base;}
+}
 // V19 interface only. Preferences and history are optional and failure-tolerant.
 let currentView='scan', historyItems=[], historyEnabled=false;
 const PREF_KEY='sentinelscan-ui-v19', LEGACY_HISTORY_KEY='sentinelscan-history-v19', HISTORY_KEY='sentinelscan-history-v24.1', HISTORY_LOCK='sentinelscan-history-v24.1';
