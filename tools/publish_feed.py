@@ -4,7 +4,7 @@ from pathlib import Path
 BASE='https://www.circl.lu/doc/misp/feed-osint/'
 UUID=re.compile(r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\Z')
 HASH=re.compile(r'[0-9a-fA-F]{64}\Z')
-MAX_HASHES=30000; MAX_EVENTS=30; MAX_BYTES=8*1024*1024
+MAX_HASHES=30000; MAX_EVENTS=60; MAX_BYTES=8*1024*1024
 class NoRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,*args,**kw): return None
 
@@ -31,11 +31,19 @@ def extract(event, expected):
  if not allowed_tags(e): return set()
  attrs=e.get('Attribute',[])
  if not isinstance(attrs,list): raise ValueError('Invalid attributes')
+ objects=e.get('Object',[])
+ if not isinstance(objects,list): raise ValueError('Invalid objects')
+ attrs=list(attrs)
+ for obj in objects:
+  if isinstance(obj,dict) and obj.get('name') in ('file','file-hash') and allowed_tags(obj) and obj.get('deleted') in (None,False,0,'0','false'):
+   members=obj.get('Attribute',[])
+   if isinstance(members,list): attrs.extend(members)
  out=set()
  for a in attrs:
   if not isinstance(a,dict): continue
-  if a.get('type')!='sha256' or a.get('to_ids') not in (True,1,'1','true') or a.get('deleted') not in (None,False,0,'0','false') or not allowed_tags(a): continue
+  if a.get('type') not in ('sha256','filename|sha256') or a.get('to_ids') not in (True,1,'1','true') or a.get('deleted') not in (None,False,0,'0','false') or not allowed_tags(a): continue
   h=a.get('value')
+  if isinstance(h,str) and a.get('type')=='filename|sha256': h=h.rsplit('|',1)[-1] if '|' in h else None
   if isinstance(h,str) and HASH.fullmatch(h): out.add(h.lower())
  return out
 
@@ -50,9 +58,12 @@ def build(fetch=read_json, now=None):
   except (ValueError,TypeError): continue
   if now//1000-90*86400 <= stamp <= now//1000+300: candidates.append((stamp,key))
  candidates.sort(reverse=True); hashes=set()
+ print(f'Manifest entries: {len(manifest)}; recent candidates: {len(candidates)}; examining up to {MAX_EVENTS}',flush=True)
+ examined=0; matched=0
  for _,uid in candidates[:MAX_EVENTS]:
-  hashes.update(extract(fetch(uid+'.json'),uid))
+  found=extract(fetch(uid+'.json'),uid); examined+=1; matched+=bool(found); hashes.update(found)
   if len(hashes)>MAX_HASHES: raise ValueError('Hash capacity exceeded; not publishing truncated list')
+ print(f'Events examined: {examined}; events with eligible hashes: {matched}; unique hashes: {len(hashes)}',flush=True)
  if not hashes: raise ValueError('No eligible SHA-256 indicators; existing snapshot retained')
  snapshot={'schema':1,'source':'CIRCL OSINT','license':'CC-BY-4.0','generated':now,'hashes':sorted(hashes)}
  canonical=json.dumps([snapshot[k] for k in ('schema','source','license','generated','hashes')],separators=(',',':'),ensure_ascii=True).encode()
