@@ -49,10 +49,11 @@ jobs:
           git push origin HEAD:main
       - name: Build static site
         run: |
-          mkdir -p _site/v26 _site/v27
+          mkdir -p _site/v26 _site/v27 _site/v28
           cp index.html scanner.html intelligence.html intelligence.json .nojekyll _site/
           cp v26/index.html v26/scanner.html _site/v26/
           cp v27/index.html v27/scanner.html v27/intelligence.html v27/intelligence.json _site/v27/
+          cp v28/index.html v28/reputation.html _site/v28/
           cmp _site/intelligence.json _site/v27/intelligence.json
       - uses: actions/upload-pages-artifact@v3
         with:
