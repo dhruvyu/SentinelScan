@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'v29/**'
+      - '.github/workflows/v27-daily-pages.yml'
 concurrency:
   group: sentinelscan-production-pages
   cancel-in-progress: false
@@ -49,12 +54,27 @@ jobs:
           git push origin HEAD:main
       - name: Build static site
         run: |
-          mkdir -p _site/v26 _site/v27 _site/v28
+          mkdir -p _site/v26 _site/v27 _site/v28 _site/v29
           cp index.html scanner.html intelligence.html intelligence.json .nojekyll _site/
           cp v26/index.html v26/scanner.html _site/v26/
           cp v27/index.html v27/scanner.html v27/intelligence.html v27/intelligence.json _site/v27/
           cp v28/index.html v28/reputation.html _site/v28/
+          cp v29/index.html v29/scanner.html v29/reputation.html v29/intelligence.html v29/app.js v29/sw.js v29/manifest.webmanifest v29/icon-192.png v29/icon-512.png _site/v29/
+          cp intelligence.json _site/v29/intelligence.json
           cmp _site/intelligence.json _site/v27/intelligence.json
+          cmp _site/intelligence.json _site/v29/intelligence.json
+          python3 - <<'PY'
+          import hashlib, json, re
+          from pathlib import Path
+          root = Path("_site/v29")
+          match = re.search(r"^const assets=(\{[^\n]+\});$", (root / "sw.js").read_text(), re.M)
+          assert match, "Missing V29 asset digest map"
+          assets = json.loads(match.group(1))
+          assert set(assets) == {"index.html", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "scanner.html", "reputation.html", "intelligence.html"}
+          for name, expected in assets.items():
+              assert hashlib.sha256((root / name).read_bytes()).hexdigest() == expected, f"V29 integrity mismatch: {name}"
+          print("PASS: 8/8 V29 application files match service-worker digests")
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
