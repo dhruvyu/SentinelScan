@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>SentinelScan V28 — local static file scanner</title>
+<title>SentinelScan V30.1 — local static file scanner</title>
 <style>
 :root{color-scheme:dark;--bg:#10141b;--panel:#1b2330;--line:#374354;--text:#edf2f8;--muted:#b4c0cf;--accent:#92c8ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:16px}h1{font-size:1.75rem;margin:8px 0}h2{font-size:1.2rem;margin:0 0 10px}h3{font-size:1rem;margin:16px 0 6px}p{margin:8px 0}.panel,article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;overflow-wrap:anywhere}.muted,small{color:var(--muted)}button,input,textarea{font:inherit;color:inherit}button,input[type=file],textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:9px;padding:10px;background:#111923}button{background:#253b55;color:var(--text);cursor:pointer;margin:6px 0}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input::file-selector-button{font:inherit;padding:9px;border:0;border-radius:6px;background:#365475;color:white;margin-right:8px}textarea{resize:vertical}label{display:block;margin:6px 0}.banner{background:#49292c;border:1px solid #ed9097;padding:12px;border-radius:9px;white-space:pre-wrap}.badge{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:4px 8px;font-weight:700;margin:3px 4px 3px 0}.low{color:#c1d0df}.medium{color:#ffd080}.high{color:#ffa0a0}.partial{color:#ffd080}progress{width:100%;height:12px;accent-color:var(--accent)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;margin:6px 0}ul{padding-left:22px}li{margin:5px 0}details{margin:12px 0}summary{cursor:pointer;padding:8px 0}#drop{border:2px dashed var(--line);padding:14px;border-radius:10px;margin-top:12px}#drop.over{border-color:var(--accent)}[hidden]{display:none!important}
@@ -21,7 +21,7 @@ body{background:var(--bg);line-height:1.55}main{max-width:850px;padding:20px 16p
 </head>
 <body>
 <main>
-<header class="masthead"><div class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3 28 8v8c0 7-5 11-12 14C9 27 4 23 4 16V8z"/><path d="m10 16 4 4 8-9"/></svg></div><div><h1>SentinelScan <small>V28</small></h1><p class="muted">Private file security</p></div></header><p><a style="color:var(--accent)" href="index.html">← V29 app home</a></p><p class="privacyline"><span aria-hidden="true">●</span> Local analysis · No uploads</p><p class="muted">Local-first scanning. Optional public hash intelligence uses a separate updater. Static checks cannot certify a file as safe. Close older SentinelScan tabs before managing saved history.</p>
+<header class="masthead"><div class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3 28 8v8c0 7-5 11-12 14C9 27 4 23 4 16V8z"/><path d="m10 16 4 4 8-9"/></svg></div><div><h1>SentinelScan <small>V30.1</small></h1><p class="muted">Private file security</p></div></header><p><a style="color:var(--accent)" href="index.html">← SentinelScan app home</a></p><p class="privacyline"><span aria-hidden="true">●</span> Local analysis · No uploads</p><p class="muted">Local-first scanning. Optional public hash intelligence uses a separate updater. Static checks cannot certify a file as safe. Close older SentinelScan tabs before managing saved history.</p>
 <div id="nojs" class="banner">JavaScript is not running. Open this HTML file in a browser that permits JavaScript. A file preview or blocked scripts may prevent scanning.</div>
 <div id="error" class="banner" role="alert" hidden></div>
 <div class="statusbar"><p id="status" role="status" aria-live="polite">Ready.</p></div><div class="view" id="view-scan"><section class="panel hero"><span class="eyebrow">PRIVATE FILE ANALYSIS</span><h2>Check a file before opening it.</h2><p class="muted">Choose a file to start. Everything is inspected on this device.</p>
@@ -90,7 +90,7 @@ body{background:var(--bg);line-height:1.55}main{max-width:850px;padding:20px 16p
 <p class="muted">UTF-8 JSON array (maximum 64 rules, 64 KiB). Each rule has a name, literal text (4–256 characters), weight (1–40), and optional caseSensitive boolean. No regex or executable rules. Duplicate literals are rejected.</p>
 <pre>[{"name":"Demo marker","text":"EXAMPLE-MARKER","weight":20,"caseSensitive":true}]</pre>
 <label for="rulesfile">Choose custom rules (.json)</label><input id="rulesfile" type="file" accept=".json,application/json,text/plain">
-<p id="rulesstatus" role="status">No custom rules loaded.</p>
+<p id="rulesstatus" role="status">No custom rules loaded.</p><button id="importcancel" type="button" disabled>Cancel intelligence import</button>
 <button id="rulesclear" type="button">Remove custom rules</button>
 <p class="muted">Custom rules search decoded text in inspected raw windows and supported decoded containers. They do not establish that a file is malicious.</p>
 </details>
@@ -1891,9 +1891,11 @@ async function restoreIntelDB(){
  finally{setBusy(false);refreshDBMeta();updateMode();}
 }
 // Stream bounded text, including optional gzip. Never read the whole input as text.
-async function streamHashList(file,base=new Map(),onProgress=()=>{}){
+const IMPORT_READ_TIMEOUT_MS=30000;
+let importAbort=null;
+async function streamHashList(file,base=new Map(),onProgress=()=>{},signal=null){
  if(file.size>INTEL_LIMIT.hashBytes)throw Error('Input exceeds 96 MiB');
- const sig=new Uint8Array(await file.slice(0,2).arrayBuffer());
+ const sig=await read(file,0,2,signal);
  let stream=file.stream();
  if(sig[0]===31&&sig[1]===139){if(typeof DecompressionStream!=='function')throw Error('Gzip decompression unavailable');stream=stream.pipeThrough(new DecompressionStream('gzip'));}
  const reader=stream.getReader(),dec=new TextDecoder('utf-8',{fatal:true});
@@ -1915,13 +1917,13 @@ async function streamHashList(file,base=new Map(),onProgress=()=>{}){
   }
  }
  try{
-  while(true){const {value,done}=await reader.read();if(done){finished=true;break;}total+=value.byteLength;if(total>INTEL_LIMIT.hashBytes)throw Error('Expanded list exceeds 96 MiB');consume(dec.decode(value,{stream:true}));
+  while(true){checkCancelled(signal);const {value,done}=await boundedOperation(()=>reader.read(),signal,IMPORT_READ_TIMEOUT_MS,()=>{try{reader.cancel().catch(()=>{});}catch{}});checkCancelled(signal);if(done){finished=true;break;}total+=value.byteLength;if(total>INTEL_LIMIT.hashBytes)throw Error('Expanded list exceeds 96 MiB');consume(dec.decode(value,{stream:true}));
    if(performance.now()-last>80){last=performance.now();onProgress(total,hashes.size);await new Promise(r=>setTimeout(r,0));}
   }
   consume(dec.decode());if(pending||overflow)line(pending);
   if(!valid)throw Error('No valid SHA-256 entries found');
   return {hashes,invalid,duplicates,added:hashes.size-base.size};
- }finally{if(!finished){try{await reader.cancel();}catch(e){}}reader.releaseLock();}
+ }finally{if(!finished){try{reader.cancel().catch(()=>{});}catch(e){}}try{reader.releaseLock();}catch(e){}}
 }
 function backupHashDB(){
  if(busy||!currentIntel.hashes.size)return;
@@ -1932,25 +1934,28 @@ function backupHashDB(){
 }
 async function importIntel(kind,file){
  if(!file||busy||intelImporting)return;
- intelImporting=true;setBusy(true);
+ intelImporting=true;const controller=new AbortController();importAbort=controller;setBusy(true);$('importcancel').disabled=false;
  const id=kind==='hash'?'hashdbstatus':'rulesstatus';
  try{
   if(kind==='hash'){
    const merging=$('hashdbmode').value==='merge';
-   const parsed=await streamHashList(file,merging?currentIntel.hashes:new Map(),(n,count)=>statusLine(id,'muted','Reading '+humanBytes(n)+' expanded; '+count.toLocaleString()+' distinct hashes…'));
+   const parsed=await streamHashList(file,merging?currentIntel.hashes:new Map(),(n,count)=>statusLine(id,'muted','Reading '+humanBytes(n)+' expanded; '+count.toLocaleString()+' distinct hashes…'),controller.signal);
+   checkCancelled(controller.signal);$('importcancel').disabled=true;
    currentIntel={...currentIntel,hashes:parsed.hashes};dbMeta={updated:Date.now(),source:(merging&&dbMeta?'Merged: ':'')+file.name.slice(0,200)};
    statusLine(id,parsed.invalid?'warn':'good',parsed.hashes.size.toLocaleString()+' hashes; '+parsed.added.toLocaleString()+' added; '+parsed.duplicates+' duplicates; '+parsed.invalid+' invalid lines ignored.');
    await saveIntelDB();
   }else{
    if(file.size>INTEL_LIMIT.ruleBytes)throw Error('Rule file exceeds 64 KiB');
-   const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+   const text=new TextDecoder('utf-8',{fatal:true}).decode(await read(file,0,file.size,controller.signal));
+   checkCancelled(controller.signal);$('importcancel').disabled=true;
    const rules=parseCustomRules(text);currentIntel={...currentIntel,rules};statusLine(id,'good',rules.length+' literal rules loaded from '+file.name+'.');
   }
   stopWorker();updateMode();
- }catch(e){statusLine(id,'bad','Import rejected; previous list retained ('+(kind==='hash'?currentIntel.hashes.size:currentIntel.rules.length)+' entries): '+e.message);}
- finally{intelImporting=false;setBusy(false);refreshDBMeta();}
+ }catch(e){statusLine(id,controller.signal.aborted?'warn':'bad',(controller.signal.aborted?'Import cancelled':'Import rejected')+'; previous list retained ('+(kind==='hash'?currentIntel.hashes.size:currentIntel.rules.length)+' entries): '+e.message);}
+ finally{importAbort=null;$('importcancel').disabled=true;intelImporting=false;setBusy(false);refreshDBMeta();}
 }
 function setupIntel(){
+ $('importcancel').addEventListener('click',()=>{importAbort?.abort();$('importcancel').disabled=true;});
  for(const [id,kind] of [['hashdbfile','hash'],['rulesfile','rules']])$(id).addEventListener('change',e=>{const f=e.target.files?.[0];e.target.value='';importIntel(kind,f);});
  $('hashdbclear').addEventListener('click',async()=>{if(busy)return;setBusy(true);try{currentIntel={...currentIntel,hashes:new Map()};dbMeta=null;stopWorker();statusLine('hashdbstatus','muted','No database loaded.');await saveIntelDB();updateMode();}finally{setBusy(false);refreshDBMeta();}});
  $('hashdbretry').addEventListener('click',async()=>{if(busy)return;setBusy(true);try{await saveIntelDB();}finally{setBusy(false);refreshDBMeta();}});
