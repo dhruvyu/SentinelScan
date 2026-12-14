@@ -6,6 +6,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'index.html'
       - 'v29/**'
       - '.github/workflows/v27-daily-pages.yml'
 concurrency:
