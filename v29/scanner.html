@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>SentinelScan V31.8 RC1 — local static file scanner</title>
+<title>SentinelScan V31.9 RC1 — local static file scanner</title>
 <style>
 :root{color-scheme:dark;--bg:#10141b;--panel:#1b2330;--line:#374354;--text:#edf2f8;--muted:#b4c0cf;--accent:#92c8ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:16px}h1{font-size:1.75rem;margin:8px 0}h2{font-size:1.2rem;margin:0 0 10px}h3{font-size:1rem;margin:16px 0 6px}p{margin:8px 0}.panel,article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;overflow-wrap:anywhere}.muted,small{color:var(--muted)}button,input,textarea{font:inherit;color:inherit}button,input[type=file],textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:9px;padding:10px;background:#111923}button{background:#253b55;color:var(--text);cursor:pointer;margin:6px 0}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input::file-selector-button{font:inherit;padding:9px;border:0;border-radius:6px;background:#365475;color:white;margin-right:8px}textarea{resize:vertical}label{display:block;margin:6px 0}.banner{background:#49292c;border:1px solid #ed9097;padding:12px;border-radius:9px;white-space:pre-wrap}.badge{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:4px 8px;font-weight:700;margin:3px 4px 3px 0}.low{color:#c1d0df}.medium{color:#ffd080}.high{color:#ffa0a0}.partial{color:#ffd080}progress{width:100%;height:12px;accent-color:var(--accent)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;margin:6px 0}ul{padding-left:22px}li{margin:5px 0}details{margin:12px 0}summary{cursor:pointer;padding:8px 0}#drop{border:2px dashed var(--line);padding:14px;border-radius:10px;margin-top:12px}#drop.over{border-color:var(--accent)}[hidden]{display:none!important}
@@ -42,7 +42,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-v
 </head>
 <body>
 <main>
-<header class="masthead"><div class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3 28 8v8c0 7-5 11-12 14C9 27 4 23 4 16V8z"/><path d="m10 16 4 4 8-9"/></svg></div><div><h1>SentinelScan <small>V31.8 RC1</small></h1><p class="muted">Private file security</p></div></header><p><a style="color:var(--accent)" href="index.html">← SentinelScan app home</a></p><p class="privacyline"><span aria-hidden="true">●</span> Local analysis · No uploads</p><p class="muted">Local-first scanning. Optional public hash intelligence uses a separate updater. Static checks cannot certify a file as safe. Close older SentinelScan tabs before managing saved history.</p>
+<header class="masthead"><div class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3 28 8v8c0 7-5 11-12 14C9 27 4 23 4 16V8z"/><path d="m10 16 4 4 8-9"/></svg></div><div><h1>SentinelScan <small>V31.9 RC1</small></h1><p class="muted">Private file security</p></div></header><p><a style="color:var(--accent)" href="index.html">← SentinelScan app home</a></p><p class="privacyline"><span aria-hidden="true">●</span> Local analysis · No uploads</p><p class="muted">Local-first scanning. Optional public hash intelligence uses a separate updater. Static checks cannot certify a file as safe. Close older SentinelScan tabs before managing saved history.</p>
 <div id="nojs" class="banner">JavaScript is not running. Open this HTML file in a browser that permits JavaScript. A file preview or blocked scripts may prevent scanning.</div>
 <div id="error" class="banner" role="alert" hidden></div>
 <div class="statusbar"><p id="status" role="status" aria-live="polite">Ready.</p></div><div class="view" id="view-scan"><section class="panel hero"><span class="eyebrow">PRIVATE FILE ANALYSIS</span><h2>Check a file before opening it.</h2><p class="muted">Choose a file to start. Everything is inspected on this device.</p>
@@ -61,7 +61,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-v
 <p class="muted">Used only for offline domain comparisons. When the original URL is unknown, absolute destinations may be external; this is not proof of a transfer. For a normal login form with an absolute action, supply its original page URL to distinguish same-domain submissions. Leave blank for unrelated files.</p>
 <label><input type="checkbox" id="lowmemory"> Low-memory streaming (smaller initial read and raw chunks; container limits unchanged)</label>
 <div id="folderwrap" hidden><label for="folderfiles">Scan a folder (supported browsers)</label><input id="folderfiles" type="file" webkitdirectory multiple><p class="muted">Only files you choose are accessible. Folder selection may not work on all phones.</p></div></details></section>
-<section class="panel"><h2>Scan activity</h2><progress aria-label="Current file progress" id="progress" value="0" max="1" hidden></progress>
+<section class="panel"><h2>Scan activity</h2><progress aria-label="Current file byte progress" id="progress" value="0" max="1" hidden></progress>
 <div id="scanmetrics" hidden>
 <p id="scanbytes">Processed: 0 bytes</p><p id="scanrate">Throughput: —</p><p id="scaneta">Estimated remaining: —</p><p id="scancoverage">Raw coverage: 0%</p><progress id="coverage" max="1" value="0" aria-label="Raw content coverage"></progress>
 </div>
@@ -1275,7 +1275,12 @@ async function scanFile(file,progress=()=>{},source='',signal=null,options={}){
  if(source.trim()&&!r.sourceURL)partial(r,'Original page URL was invalid; origin comparisons are uncertain');
  const ranges=scanPlan(file.size,opt.mode),target=ranges.reduce((sum,x)=>sum+x[1]-x[0],0);
  const total=opt.hash?file.size:target;
- let mediaLabel='';
+ // Hash-only gaps do not need the larger content inspection windows.
+ const hashChunk=options.lowMemory?256*1024:MiB;
+ let mediaLabel='',tail=null,pausedMs=0,streamFailed=false,lastPhase='';
+ async function streamPause(){
+  const before=performance.now();await pausePoint(signal);pausedMs+=performance.now()-before;
+ }
  let processed=0,last=0,prev=null,prevEnd=-1,headerDone=false,lastYield=performance.now(),overlapBuffer=null,prevZero=false;
  const minChunk=options.lowMemory?256*1024:MiB,maxChunk=options.lowMemory?512*1024:4*MiB;
  let chunk=minChunk;
@@ -1285,12 +1290,16 @@ async function scanFile(file,progress=()=>{},source='',signal=null,options={}){
  r.hashEngine=!opt.hash?'Not requested':nativeHash?'Web Crypto (or JS fallback)':wasmHash?'WebAssembly':'JavaScript';
  if(!opt.hash)r.hash='Not calculated (Quick mode)';
  const tick=(phase,force=false)=>{
-  const now=performance.now(),elapsed=Math.max(1,now-started);
-  if(!force&&now-last<100)return;
-  last=now;progress(phase==='Finished'?1:Math.min(.95,total?processed/total*.95:0),phase,{processed,total,inspected:r.inspectedBytes,size:file.size,hashed:r.hashedBytes,elapsed});
+  const now=performance.now(),elapsed=Math.max(1,now-started-pausedMs);
+  if(!force&&phase===lastPhase&&now-last<100)return;
+  lastPhase=phase;
+  const structural=phase==='Inspecting container'||phase==='Inspecting executable metadata';
+  const fraction=total?processed/total:Number(phase==='Finished');
+  last=now;progress(fraction,phase,{processed,total,inspected:r.inspectedBytes,size:file.size,hashed:r.hashedBytes,elapsed,structural,streamFailed,hashRequested:opt.hash,mode:opt.mode});
  };
- async function consume(start,end,inspect){
-  await pausePoint(signal);
+ async function consume(start,end,inspectEnd=0){
+  const inspect=inspectEnd>start;
+  await streamPause();
   const begin=performance.now(),b=await read(file,start,end-start,signal);
   checkCancelled(signal);
   if(b.length!==end-start)throw Error('Short file read');
@@ -1319,34 +1328,40 @@ async function scanFile(file,progress=()=>{},source='',signal=null,options={}){
     // Empty padding contains no text indicators. Retain its boundary bytes.
     inspectBytes(r,window,'raw bytes at '+start.toLocaleString(),r.type,file.name);
    }
-   prev=b.slice(Math.max(0,b.length-OVERLAP));prevZero=allZero(prev);prevEnd=end;
+   // Retain only the boundary needed by the next contiguous inspection.
+   if(end<inspectEnd){
+    if(!tail)tail=new Uint8Array(OVERLAP);
+    prev=tail.subarray(0,Math.min(OVERLAP,b.length));
+    prev.set(b.subarray(b.length-prev.length));prevZero=allZero(prev);prevEnd=end;
+   }else{prev=null;prevEnd=-1;prevZero=false;overlapBuffer=null;}
    r.inspectedBytes+=b.length;
   }else{prev=null;prevEnd=-1;prevZero=false;overlapBuffer=null;}
   processed+=b.length;
   // Adapt within a small memory budget; inspection windows remain <= 4 MiB.
   const ms=performance.now()-begin;
   if(ms<35)chunk=Math.min(maxChunk,chunk*2);else if(ms>180)chunk=Math.max(minChunk,chunk/2);
-  tick(opt.hash?'Hashing and inspecting':'Inspecting samples');
+  tick(!inspect?'Hashing only':opt.hash?'Hashing and inspecting':'Inspecting samples',processed===total);
   if(performance.now()-lastYield>=25){await new Promise(resolve=>setTimeout(resolve,0));lastYield=performance.now();}
  }
  try{
   tick('Preparing',true);
   if(!file.size){r.type=inspectContent(r,new Uint8Array(0),file.name,'file header');headerDone=true;}
   let cursor=0;
-  for(const [lo,hi] of ranges){
-   if(opt.hash)while(cursor<lo){const end=Math.min(lo,cursor+chunk);await consume(cursor,end,false);cursor=end;}
+  for(const [index,[lo,hi]] of ranges.entries()){
+   const contiguousEnd=ranges[index+1]?.[0]===hi?ranges[index+1][1]:hi;
+   if(opt.hash)while(cursor<lo){const end=Math.min(lo,cursor+hashChunk);await consume(cursor,end,false);cursor=end;}
    cursor=lo;
    while(cursor<hi){
     const limit=headerDone?chunk:(nativeHash?file.size:options.lowMemory?maxChunk:opt.mode==='quick'?MiB:HEAD);
     const end=Math.min(hi,cursor+limit);
-    await consume(cursor,end,true);cursor=end;
+    await consume(cursor,end,contiguousEnd);cursor=end;
    }
   }
-  if(opt.hash)while(cursor<file.size){const end=Math.min(file.size,cursor+chunk);await consume(cursor,end,false);cursor=end;}
+  if(opt.hash)while(cursor<file.size){const end=Math.min(file.size,cursor+hashChunk);await consume(cursor,end,false);cursor=end;}
   if(sha)r.hash=sha.digest();
   if(nativeHash&&!file.size)r.hash=await hashFile(file,()=>{},signal);
- }catch(e){checkCancelled(signal);partial(r,'Streaming scan incomplete: '+e.message);if(opt.hash)r.hash='Unavailable (incomplete read)';}
- prev=null;overlapBuffer=null;
+ }catch(e){checkCancelled(signal);streamFailed=true;r.readFailed=true;partial(r,'Streaming scan incomplete: '+e.message);if(opt.hash)r.hash='Unavailable (incomplete read)';}
+ prev=null;tail=null;overlapBuffer=null;
  if(intel.hashes.size){
   if(r.hashedBytes===file.size&&/^[a-f0-9]{64}$/.test(r.hash))r.intelHashStatus=matchImportedHash(r,r.hash,'whole file')?'Exact match':'No match in imported list';
   else {r.intelHashStatus='Unavailable';partial(r,'Imported database comparison unavailable (no complete SHA-256)');}
@@ -1358,7 +1373,7 @@ async function scanFile(file,progress=()=>{},source='',signal=null,options={}){
  if(executableTypes.has(r.type)){await pausePoint(signal);tick('Inspecting executable metadata',true);await executableMetadata(r,file,r.type,signal,options.lowMemory);}
  restoreSourceWeight(r,file.name,r.type);
  applyMediaLabel(r,mediaLabel);
- await pausePoint(signal);r.elapsedMs=Math.round(performance.now()-started);tick('Finished',true);return r;
+ await pausePoint(signal);r.elapsedMs=Math.round(performance.now()-started);tick(streamFailed?'Read incomplete':'Finished',true);return r;
  } finally {
   // Only report data survives a completed or aborted scan.
   scanIntel.delete(r);resultURLCache.delete(r);r.urlSeen.clear();r.urlScored.clear();
@@ -1574,9 +1589,9 @@ function iocText(r) {
 function formatMetrics(m, phase) {
     const speed = m.processed * 1000 / Math.max(1, m.elapsed), remaining = speed > 0 ? Math.max(0, m.total - m.processed) / speed : null;
     return {
-        bytes: 'Processed: ' + humanBytes(m.processed) + ' / ' + humanBytes(m.total) + ' · Hashed: ' + humanBytes(m.hashed),
+        bytes: (m.total<m.size?'Sample bytes: ':'File bytes: ')+m.processed.toLocaleString()+' / '+m.total.toLocaleString()+' · SHA-256: '+(m.hashRequested===false?'not requested':humanBytes(m.hashed)),
         rate: 'Average throughput: ' + (m.processed ? humanBytes(speed) + '/s' : '—'),
-        eta: 'Estimated remaining: ' + ((phase === 'Inspecting container' || phase === 'Inspecting executable metadata') ? 'Structural parsing (not estimated)' : phase === 'Finished' ? 'Finished' : remaining === null || m.elapsed < 500 ? '—' : Math.ceil(remaining) + ' s (streaming stage)'),
+        eta: 'Estimated remaining: ' + (m.structural?'Structural checks in progress':m.streamFailed?'Read incomplete':phase==='Finished'?'Finished':m.processed===m.total?'Finalizing byte checks':remaining===null||m.elapsed<500?'—':Math.ceil(remaining)+' s for reading and scanning bytes'),
         coverage: 'Raw coverage: ' + coverageText(m.inspected, m.size) + '% · ' + humanBytes(m.inspected) + ' / ' + humanBytes(m.size),
         fraction: m.size ? m.inspected / m.size : 1
     };
@@ -1602,7 +1617,7 @@ function entryIdentity(x){
  const m=x.identity;
  return m?' · #'+m.entry+' · '+m.source+' · '+m.label+' · SHA-256 '+m.sha256:'';
 }
-function report(r){return [r.name,'SentinelScan V31.8 RC1',...(r.feed?[feedText(r.feed)]:[]),'Type: '+r.type+(r.containerFormat?' ('+r.containerFormat+')':''),...(r.size===null?[]:['Size: '+r.size+' bytes','SHA-256: '+r.hash,...(r.inspectedBytes!==undefined?['Scan mode: '+r.mode,'Raw bytes inspected: '+r.inspectedBytes+' / '+r.size,'Bytes hashed: '+r.hashedBytes,'Scan duration: '+r.elapsedMs+' ms','Hash engine: '+r.hashEngine]:[]),...(r.sourceURL?['Original page URL (user supplied): '+r.sourceURL.href]:[])]),'Verdict: '+verdict(r),r.unscorable?'No score assigned':'Heuristic score (not probability): '+score(r)+'/100','Evidence: '+evidence(r),...(hasIntelligenceMatch(r)?['Intelligence match: supplied list assertion; not independent proof of malware. Review provenance even when heuristic score is zero.']:[]),...scoreDetails(r).notes,...(r.contextNotes?.size?['Static analysis notes:',...r.contextNotes]:[]),...(zipSummary(r)?[zipSummary(r)]:[]),...(r.partial.size?['Partially scanned:',...r.partial]:[]),...(intelDescription(r)?[intelDescription(r)]:[]),'Findings:',...([...r.findings.values()].map(x=>'+'+x.weight+' '+x.reason)),...(r.findings.size?[]:['No weighted findings']),iocText(r),...(r.executables?.length?['Executable metadata (not signature verification):',executableText(r)]:[]),...(r.android?.length?['Android package metadata:',androidText(r)]:[]),...(r.entries.length?['Container entries and streams:',...r.entries.map(x=>x.name+' | '+x.size+' bytes | '+x.status+entryEvidence(x))]:[]),'Static heuristics only; not a replacement for antivirus.'].join('\n');}
+function report(r){return [r.name,'SentinelScan V31.9 RC1',...(r.feed?[feedText(r.feed)]:[]),'Type: '+r.type+(r.containerFormat?' ('+r.containerFormat+')':''),...(r.size===null?[]:['Size: '+r.size+' bytes','SHA-256: '+r.hash,...(r.inspectedBytes!==undefined?['Scan mode: '+r.mode,'Raw bytes inspected: '+r.inspectedBytes+' / '+r.size,'Bytes hashed: '+r.hashedBytes,'Scan duration: '+r.elapsedMs+' ms','Hash engine: '+r.hashEngine]:[]),...(r.sourceURL?['Original page URL (user supplied): '+r.sourceURL.href]:[])]),'Verdict: '+verdict(r),r.unscorable?'No score assigned':'Heuristic score (not probability): '+score(r)+'/100','Evidence: '+evidence(r),...(hasIntelligenceMatch(r)?['Intelligence match: supplied list assertion; not independent proof of malware. Review provenance even when heuristic score is zero.']:[]),...scoreDetails(r).notes,...(r.contextNotes?.size?['Static analysis notes:',...r.contextNotes]:[]),...(zipSummary(r)?[zipSummary(r)]:[]),...(r.partial.size?['Partially scanned:',...r.partial]:[]),...(intelDescription(r)?[intelDescription(r)]:[]),'Findings:',...([...r.findings.values()].map(x=>'+'+x.weight+' '+x.reason)),...(r.findings.size?[]:['No weighted findings']),iocText(r),...(r.executables?.length?['Executable metadata (not signature verification):',executableText(r)]:[]),...(r.android?.length?['Android package metadata:',androidText(r)]:[]),...(r.entries.length?['Container entries and streams:',...r.entries.map(x=>x.name+' | '+x.size+' bytes | '+x.status+entryEvidence(x))]:[]),'Static heuristics only; not a replacement for antivirus.'].join('\n');}
 let copyGeneration=0;
 function resetCopy(){copyGeneration++;$('copybox').hidden=true;$('manual').value='';}
 async function copyText(t){resetCopy();const generation=copyGeneration;try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(t);if(generation!==copyGeneration)return;$('status').textContent='Copied to clipboard.';}catch(e){if(generation!==copyGeneration)return;$('copybox').hidden=false;$('manual').value=t;$('manual').scrollIntoView({block:'center'});$('manual').focus();$('manual').select();}}
@@ -1687,7 +1702,7 @@ function refreshOverview(added=null){
 }
 // Shared summaries contain only fixed labels and derived numeric fields.
 function redactedRow(r){
- return {release:'V31.8 RC1',privacy:'Redacted',type:r.size===null?'URL':'File',
+ return {release:'V31.9 RC1',privacy:'Redacted',type:r.size===null?'URL':'File',
   score:r.unscorable?null:score(r),verdict:verdict(r),
   status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',
   limitCount:r.partial.size,coveragePercent:r.size>0&&Number.isFinite(r.inspectedBytes)?Math.floor(100*r.inspectedBytes/r.size):null};
@@ -1699,7 +1714,7 @@ function clearInputs(){ $('sourceurl').value='';$('urls').value='';takeFull();re
 function exportReport(kind){
  if(!session.length)return;
  const full=takeFull();resetCopy();
- const row=({r})=>!full?redactedRow(r):({release:'V31.8 RC1',name:r.name,size:r.size,type:r.type,containerFormat:r.containerFormat||null,hash:r.hash,score:r.unscorable?null:score(r),status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',limits:JSON.stringify([...r.partial]),publicFeed:r.feed||null,feedSummary:r.feed?feedText(r.feed):'N/A',hashStatus:r.intelHashStatus||'N/A',ruleCount:r.intelRuleCount??0,hashCount:r.intelHashCount??0,verdict:verdict(r),evidence:evidence(r),scoring:r.unscorable?null:scoreDetails(r),contextNotes:[...(r.contextNotes||[])],partial:[...r.partial],findings:[...r.findings.values()],iocs:Object.fromEntries(Object.entries(r.iocs).map(([k,v])=>[k,[...v]])),entryMatches:r.entries.filter(x=>x.identity).map(x=>x.identity),entries:r.entries,zipSummary:zipSummary(r),executables:r.executables||[],android:r.android||[],mode:r.mode,inspectedBytes:r.inspectedBytes,hashedBytes:r.hashedBytes,elapsedMs:r.elapsedMs,hashEngine:r.hashEngine,byteEngine:r.byteEngine,sourceURL:r.sourceURL?.href||null,intelligence:{hashCount:r.intelHashCount??0,ruleCount:r.intelRuleCount??0,entriesChecked:r.intelEntriesChecked??0,hashStatus:r.intelHashStatus??'Not applicable'}});
+ const row=({r})=>!full?redactedRow(r):({release:'V31.9 RC1',name:r.name,size:r.size,type:r.type,containerFormat:r.containerFormat||null,hash:r.hash,score:r.unscorable?null:score(r),status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',limits:JSON.stringify([...r.partial]),publicFeed:r.feed||null,feedSummary:r.feed?feedText(r.feed):'N/A',hashStatus:r.intelHashStatus||'N/A',ruleCount:r.intelRuleCount??0,hashCount:r.intelHashCount??0,verdict:verdict(r),evidence:evidence(r),scoring:r.unscorable?null:scoreDetails(r),contextNotes:[...(r.contextNotes||[])],partial:[...r.partial],findings:[...r.findings.values()],iocs:Object.fromEntries(Object.entries(r.iocs).map(([k,v])=>[k,[...v]])),entryMatches:r.entries.filter(x=>x.identity).map(x=>x.identity),entries:r.entries,zipSummary:zipSummary(r),executables:r.executables||[],android:r.android||[],mode:r.mode,inspectedBytes:r.inspectedBytes,hashedBytes:r.hashedBytes,elapsedMs:r.elapsedMs,hashEngine:r.hashEngine,byteEngine:r.byteEngine,sourceURL:r.sourceURL?.href||null,intelligence:{hashCount:r.intelHashCount??0,ruleCount:r.intelRuleCount??0,entriesChecked:r.intelEntriesChecked??0,hashStatus:r.intelHashStatus??'Not applicable'}});
  const csv=x=>{let t=String(x??'');if(/^[\s]*[=+@-]|^[\t\r\n]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
  const cols=!full?Object.keys(redactedRow(session[0].r)):['name','size','type','containerFormat','hash','score','verdict','evidence','mode','inspectedBytes','hashedBytes','elapsedMs','contextNotes','status','limits','feedSummary','hashStatus','hashCount','ruleCount','release','entryMatches'];
  const parts=[];
@@ -1767,19 +1782,20 @@ function updateMetrics(m,phase){
 }
 async function runFiles(files){
  if(busy||intelImporting||!files.length)return;
- const controller=new AbortController();activeAbort=controller;setBusy(true);let done=0;
+ const controller=new AbortController();activeAbort=controller;setBusy(true);let done=0,failedReads=0;
  try{const source=$('sourceurl').value,options={mode:$('scanmode').value,hash:$('quickhash').checked,intel:await effectiveIntel(controller.signal),lowMemory:$('lowmemory').checked};
  for(let i=0;i<files.length;i++){
    await pausePoint(controller.signal);
   const prefix='File '+(i+1)+' / '+files.length+': '+files[i].name;
   $('status').textContent=prefix;$('progress').value=0;$('scanmetrics').hidden=true;
-  let r;try{r=await scanForUI(files[i],(p,phase,metrics)=>{$('progress').value=p;$('status').textContent=prefix+' — '+(pauseRequested?'Pause requested (at chunk boundary)':phase);updateMetrics(metrics,phase);},source,controller.signal,options);}catch(e){checkCancelled(controller.signal);r=result(files[i].name,files[i].size);r.mode=options.mode;r.inspectedBytes=0;r.hashedBytes=0;r.elapsedMs=0;partial(r,'Scan could not complete: '+String(e?.message||e));}
+  let r;try{r=await scanForUI(files[i],(p,phase,metrics)=>{if(metrics?.structural)$('progress').removeAttribute('value');else $('progress').value=p;$('status').textContent=prefix+' — '+(pauseRequested?'Pause requested (at chunk boundary)':phase);updateMetrics(metrics,phase);},source,controller.signal,options);}catch(e){checkCancelled(controller.signal);r=result(files[i].name,files[i].size);r.mode=options.mode;r.inspectedBytes=0;r.hashedBytes=0;r.elapsedMs=0;r.readFailed=true;$('scanmetrics').hidden=true;partial(r,'Scan could not complete: '+String(e?.message||e));}
   checkCancelled(controller.signal);
   r.feed=options.intel.feed||{state:'manual only',manual:options.intel.hashes.size,rules:options.intel.rules.length,ruleVersion:ruleVersion(options.intel.rules)};
   if(!['active','disabled','manual only'].includes(r.feed.state))partial(r,feedText(r.feed));
+  if(r.readFailed)failedReads++;
   render(r);done++;await new Promise(r=>setTimeout(r,0));
  }
- $('status').textContent='Finished '+done+' file(s).';if(done&&currentView==='scan')showView('reports');
+ $('status').textContent='Finished '+done+' file(s).'+(failedReads?' Incomplete reads: '+failedReads+'. Review reports.':'');if(done&&currentView==='scan')showView('reports');
  }catch(e){if(controller.signal.aborted)$('status').textContent='Cancelled. '+done+' completed file(s) retained; unfinished files have no verdict.';else showError(e);}
  finally{stopWorker();activeReject=null;activeAbort=null;setBusy(false);}
 }
