@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>SentinelScan V26 — local static file scanner · V31.6 compatibility patch</title>
+<title>SentinelScan V26 — local static file scanner · V31.7 compatibility patch</title>
 <style>
 :root{color-scheme:dark;--bg:#10141b;--panel:#1b2330;--line:#374354;--text:#edf2f8;--muted:#b4c0cf;--accent:#92c8ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:16px}h1{font-size:1.75rem;margin:8px 0}h2{font-size:1.2rem;margin:0 0 10px}h3{font-size:1rem;margin:16px 0 6px}p{margin:8px 0}.panel,article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;overflow-wrap:anywhere}.muted,small{color:var(--muted)}button,input,textarea{font:inherit;color:inherit}button,input[type=file],textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:9px;padding:10px;background:#111923}button{background:#253b55;color:var(--text);cursor:pointer;margin:6px 0}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input::file-selector-button{font:inherit;padding:9px;border:0;border-radius:6px;background:#365475;color:white;margin-right:8px}textarea{resize:vertical}label{display:block;margin:6px 0}.banner{background:#49292c;border:1px solid #ed9097;padding:12px;border-radius:9px;white-space:pre-wrap}.badge{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:4px 8px;font-weight:700;margin:3px 4px 3px 0}.low{color:#c1d0df}.medium{color:#ffd080}.high{color:#ffa0a0}.partial{color:#ffd080}progress{width:100%;height:12px;accent-color:var(--accent)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;margin:6px 0}ul{padding-left:22px}li{margin:5px 0}details{margin:12px 0}summary{cursor:pointer;padding:8px 0}#drop{border:2px dashed var(--line);padding:14px;border-radius:10px;margin-top:12px}#drop.over{border-color:var(--accent)}[hidden]{display:none!important}
@@ -414,6 +414,39 @@ function evidence(r){if(r.unscorable)return r.unscorable;
 }
 function exactEicar(r){return r.size===68&&r.hashedBytes===68&&r.hash==='275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f'&&r.findings.has('eicar');}
 function verdict(r){if(r.unscorable)return 'URL not scored';if(exactEicar(r))return 'Antivirus test signature';if(r.findings.has('eicar')&&scoreDetails(r,true).total<60)return 'Unverified antivirus test marker';const s=score(r);return s>=(r.size===null?70:60)?'Likely malicious':hasIntelligenceMatch(r)?'Intelligence match — review source':s>=20?'Suspicious':r.partial.size?'Indeterminate':s?'Low-level indicators found':'No known indicators found';}
+// Header hints for top-level files only. Keep the generic engine classification
+// throughout inspection, including entropy, name checks and chunk processing.
+function mediaHeader(b,size){
+ if(b.length<16)return '';
+ const view=new DataView(b.buffer,b.byteOffset,b.byteLength);
+ const tag=p=>ascii(b,p,4),le=p=>view.getUint32(p,true);
+ if(tag(0)==='RIFF'&&le(4)+8<=size&&le(4)>=12&&b.length>=20&&le(16)<=le(4)-12){
+  if(tag(8)==='WAVE'&&tag(12)==='fmt '&&le(16)>=16)return 'WAV';
+  if(tag(8)==='AVI '&&tag(12)==='LIST'&&le(16)>=4&&b.length>=24&&tag(20)==='hdrl')return 'AVI';
+ }
+ if(tag(0)==='fLaC'&&(b[4]&127)===0&&b[5]===0&&b[6]===0&&b[7]===34&&size>=42&&view.getUint16(8)>=16&&view.getUint16(10)>=view.getUint16(8))return 'FLAC';
+ if(tag(0)==='OggS'&&b[4]===0&&b[5]===2&&b.length>=28&&b[26]>0&&27+b[26]<=b.length){
+  let end=27+b[26];for(let i=0;i<b[26];i++)end+=b[27+i];
+  if(end<=size)return 'Ogg';
+ }
+ if(tag(4)==='ftyp'){
+  const n=view.getUint32(0),brand=tag(8);
+  if(n<16||n%4||n>Math.min(size,b.length))return '';
+  if(['mp41','mp42'].includes(brand))return 'MP4';
+  if(brand==='M4A ')return 'M4A';
+  if(brand==='qt  ')return 'QuickTime';
+  if(['avif','avis'].includes(brand))return 'AVIF';
+  if(['heic','heix'].includes(brand))return 'HEIC';
+  if(['isom','iso2','iso5','iso6'].includes(brand))return 'ISO base media';
+ }
+ return '';
+}
+function applyMediaLabel(r,label){
+ if(!label||r.type!=='Unknown binary')return;
+ r.type=label+' (header only)';
+ r.partial.delete('Unrecognized binary format; only generic byte checks were applied');
+ partial(r,'Media header recognized. Only generic byte checks were applied. Media content was not decoded.');
+}
 function ext(name){const p=name.toLowerCase().split('.');return p.length>1?p.pop():'';}
 function has(b,...a){return a.every((x,i)=>b[i]===x);}
 function typeOf(b){
@@ -1216,6 +1249,7 @@ async function scanFile(file,progress=()=>{},source='',signal=null,options={}){
  if(source.trim()&&!r.sourceURL)partial(r,'Original page URL was invalid; origin comparisons are uncertain');
  const ranges=scanPlan(file.size,opt.mode),target=ranges.reduce((sum,x)=>sum+x[1]-x[0],0);
  const total=opt.hash?file.size:target;
+ let mediaLabel='';
  let processed=0,last=0,prev=null,prevEnd=-1,headerDone=false,lastYield=performance.now(),overlapBuffer=null,prevZero=false;
  const minChunk=options.lowMemory?256*1024:MiB,maxChunk=options.lowMemory?512*1024:4*MiB;
  let chunk=minChunk;
@@ -1243,7 +1277,7 @@ async function scanFile(file,progress=()=>{},source='',signal=null,options={}){
    r.hashedBytes=b.length;
   }
   if(inspect){
-   if(!headerDone){r.type=inspectContent(r,b,file.name,'file header');headerDone=true;}
+   if(!headerDone){r.type=inspectContent(r,b,file.name,'file header');headerDone=true;if(r.type==='Unknown binary')mediaLabel=mediaHeader(b,file.size);}
    else{
     // Overlap consecutive content chunks, without counting the overlap twice.
     let window=b;
@@ -1297,6 +1331,7 @@ async function scanFile(file,progress=()=>{},source='',signal=null,options={}){
  try{await pausePoint(signal);if(['ZIP','PDF','OLE compound file','GZIP'].includes(r.type)){tick('Inspecting container',true);await inspectContainer(r,file,r.type,signal,containerBudget());}}catch(e){checkCancelled(signal);partial(r,'Container inspection failed: '+e.message);}
  if(executableTypes.has(r.type)){await pausePoint(signal);tick('Inspecting executable metadata',true);await executableMetadata(r,file,r.type,signal,options.lowMemory);}
  restoreSourceWeight(r,file.name,r.type);
+ applyMediaLabel(r,mediaLabel);
  await pausePoint(signal);r.elapsedMs=Math.round(performance.now()-started);tick('Finished',true);return r;
  } finally {
   // Only report data survives a completed or aborted scan.
@@ -1538,7 +1573,7 @@ function entryEvidence(x){
  const m=x.identity;
  return m?' · #'+m.entry+' · '+m.source+' · '+m.label+' · SHA-256 '+m.sha256:'';
 }
-function report(r){return [r.name,'SentinelScan V31.6 RC1',...(r.feed?[feedText(r.feed)]:[]),'Type: '+r.type+(r.containerFormat?' ('+r.containerFormat+')':''),...(r.size===null?[]:['Size: '+r.size+' bytes','SHA-256: '+r.hash,...(r.inspectedBytes!==undefined?['Scan mode: '+r.mode,'Raw bytes inspected: '+r.inspectedBytes+' / '+r.size,'Bytes hashed: '+r.hashedBytes,'Scan duration: '+r.elapsedMs+' ms','Hash engine: '+r.hashEngine]:[]),...(r.sourceURL?['Original page URL (user supplied): '+r.sourceURL.href]:[])]),'Verdict: '+verdict(r),r.unscorable?'No score assigned':'Heuristic score (not probability): '+score(r)+'/100','Evidence: '+evidence(r),...(hasIntelligenceMatch(r)?['Intelligence match: supplied list assertion; not independent proof of malware. Review provenance even when heuristic score is zero.']:[]),...scoreDetails(r).notes,...(r.contextNotes?.size?['Static analysis notes:',...r.contextNotes]:[]),...(r.partial.size?['Partially scanned:',...r.partial]:[]),...(intelDescription(r)?[intelDescription(r)]:[]),'Findings:',...([...r.findings.values()].map(x=>'+'+x.weight+' '+x.reason)),...(r.findings.size?[]:['No weighted findings']),iocText(r),...(r.executables?.length?['Executable metadata (not signature verification):',executableText(r)]:[]),...(r.android?.length?['Android package metadata:',androidText(r)]:[]),...(r.entries.length?['Container entries and streams:',...r.entries.map(x=>x.name+' | '+x.size+' bytes | '+x.status+entryEvidence(x))]:[]),'Static heuristics only; not a replacement for antivirus.'].join('\n');}
+function report(r){return [r.name,'SentinelScan V31.7 RC1',...(r.feed?[feedText(r.feed)]:[]),'Type: '+r.type+(r.containerFormat?' ('+r.containerFormat+')':''),...(r.size===null?[]:['Size: '+r.size+' bytes','SHA-256: '+r.hash,...(r.inspectedBytes!==undefined?['Scan mode: '+r.mode,'Raw bytes inspected: '+r.inspectedBytes+' / '+r.size,'Bytes hashed: '+r.hashedBytes,'Scan duration: '+r.elapsedMs+' ms','Hash engine: '+r.hashEngine]:[]),...(r.sourceURL?['Original page URL (user supplied): '+r.sourceURL.href]:[])]),'Verdict: '+verdict(r),r.unscorable?'No score assigned':'Heuristic score (not probability): '+score(r)+'/100','Evidence: '+evidence(r),...(hasIntelligenceMatch(r)?['Intelligence match: supplied list assertion; not independent proof of malware. Review provenance even when heuristic score is zero.']:[]),...scoreDetails(r).notes,...(r.contextNotes?.size?['Static analysis notes:',...r.contextNotes]:[]),...(r.partial.size?['Partially scanned:',...r.partial]:[]),...(intelDescription(r)?[intelDescription(r)]:[]),'Findings:',...([...r.findings.values()].map(x=>'+'+x.weight+' '+x.reason)),...(r.findings.size?[]:['No weighted findings']),iocText(r),...(r.executables?.length?['Executable metadata (not signature verification):',executableText(r)]:[]),...(r.android?.length?['Android package metadata:',androidText(r)]:[]),...(r.entries.length?['Container entries and streams:',...r.entries.map(x=>x.name+' | '+x.size+' bytes | '+x.status+entryEvidence(x))]:[]),'Static heuristics only; not a replacement for antivirus.'].join('\n');}
 let copyGeneration=0;
 function resetCopy(){copyGeneration++;$('copybox').hidden=true;$('manual').value='';}
 async function copyText(t){resetCopy();const generation=copyGeneration;try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(t);if(generation!==copyGeneration)return;$('status').textContent='Copied to clipboard.';}catch(e){if(generation!==copyGeneration)return;$('copybox').hidden=false;$('manual').value=t;$('manual').scrollIntoView({block:'center'});$('manual').focus();$('manual').select();}}
@@ -1623,7 +1658,7 @@ function refreshOverview(added=null){
 }
 // Shared summaries contain only fixed labels and derived numeric fields.
 function redactedRow(r){
- return {release:'V31.6 RC1',privacy:'Redacted',type:r.size===null?'URL':'File',
+ return {release:'V31.7 RC1',privacy:'Redacted',type:r.size===null?'URL':'File',
   score:r.unscorable?null:score(r),verdict:verdict(r),
   status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',
   limitCount:r.partial.size,coveragePercent:r.size>0&&Number.isFinite(r.inspectedBytes)?Math.floor(100*r.inspectedBytes/r.size):null};
@@ -1635,7 +1670,7 @@ function clearInputs(){ $('sourceurl').value='';$('urls').value='';takeFull();re
 function exportReport(kind){
  if(!session.length)return;
  const full=takeFull();resetCopy();
- const row=({r})=>!full?redactedRow(r):({release:'V31.6 RC1',name:r.name,size:r.size,type:r.type,containerFormat:r.containerFormat||null,hash:r.hash,score:r.unscorable?null:score(r),status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',limits:JSON.stringify([...r.partial]),publicFeed:r.feed||null,feedSummary:r.feed?feedText(r.feed):'N/A',hashStatus:r.intelHashStatus||'N/A',ruleCount:r.intelRuleCount??0,hashCount:r.intelHashCount??0,verdict:verdict(r),evidence:evidence(r),scoring:r.unscorable?null:scoreDetails(r),contextNotes:[...(r.contextNotes||[])],partial:[...r.partial],findings:[...r.findings.values()],iocs:Object.fromEntries(Object.entries(r.iocs).map(([k,v])=>[k,[...v]])),entryMatches:r.entries.filter(x=>x.identity).map(x=>x.identity),entries:r.entries,executables:r.executables||[],android:r.android||[],mode:r.mode,inspectedBytes:r.inspectedBytes,hashedBytes:r.hashedBytes,elapsedMs:r.elapsedMs,hashEngine:r.hashEngine,byteEngine:r.byteEngine,sourceURL:r.sourceURL?.href||null,intelligence:{hashCount:r.intelHashCount??0,ruleCount:r.intelRuleCount??0,entriesChecked:r.intelEntriesChecked??0,hashStatus:r.intelHashStatus??'Not applicable'}});
+ const row=({r})=>!full?redactedRow(r):({release:'V31.7 RC1',name:r.name,size:r.size,type:r.type,containerFormat:r.containerFormat||null,hash:r.hash,score:r.unscorable?null:score(r),status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',limits:JSON.stringify([...r.partial]),publicFeed:r.feed||null,feedSummary:r.feed?feedText(r.feed):'N/A',hashStatus:r.intelHashStatus||'N/A',ruleCount:r.intelRuleCount??0,hashCount:r.intelHashCount??0,verdict:verdict(r),evidence:evidence(r),scoring:r.unscorable?null:scoreDetails(r),contextNotes:[...(r.contextNotes||[])],partial:[...r.partial],findings:[...r.findings.values()],iocs:Object.fromEntries(Object.entries(r.iocs).map(([k,v])=>[k,[...v]])),entryMatches:r.entries.filter(x=>x.identity).map(x=>x.identity),entries:r.entries,executables:r.executables||[],android:r.android||[],mode:r.mode,inspectedBytes:r.inspectedBytes,hashedBytes:r.hashedBytes,elapsedMs:r.elapsedMs,hashEngine:r.hashEngine,byteEngine:r.byteEngine,sourceURL:r.sourceURL?.href||null,intelligence:{hashCount:r.intelHashCount??0,ruleCount:r.intelRuleCount??0,entriesChecked:r.intelEntriesChecked??0,hashStatus:r.intelHashStatus??'Not applicable'}});
  const csv=x=>{let t=String(x??'');if(/^[\s]*[=+@-]|^[\t\r\n]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
  const cols=!full?Object.keys(redactedRow(session[0].r)):['name','size','type','containerFormat','hash','score','verdict','evidence','mode','inspectedBytes','hashedBytes','elapsedMs','contextNotes','status','limits','feedSummary','hashStatus','hashCount','ruleCount','release','entryMatches'];
  const parts=[];
