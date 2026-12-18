@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>SentinelScan V26 — local static file scanner · V31.1 compatibility patch</title>
+<title>SentinelScan V26 — local static file scanner · V31.2 compatibility patch</title>
 <style>
 :root{color-scheme:dark;--bg:#10141b;--panel:#1b2330;--line:#374354;--text:#edf2f8;--muted:#b4c0cf;--accent:#92c8ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:16px}h1{font-size:1.75rem;margin:8px 0}h2{font-size:1.2rem;margin:0 0 10px}h3{font-size:1rem;margin:16px 0 6px}p{margin:8px 0}.panel,article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;overflow-wrap:anywhere}.muted,small{color:var(--muted)}button,input,textarea{font:inherit;color:inherit}button,input[type=file],textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:9px;padding:10px;background:#111923}button{background:#253b55;color:var(--text);cursor:pointer;margin:6px 0}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input::file-selector-button{font:inherit;padding:9px;border:0;border-radius:6px;background:#365475;color:white;margin-right:8px}textarea{resize:vertical}label{display:block;margin:6px 0}.banner{background:#49292c;border:1px solid #ed9097;padding:12px;border-radius:9px;white-space:pre-wrap}.badge{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:4px 8px;font-weight:700;margin:3px 4px 3px 0}.low{color:#c1d0df}.medium{color:#ffd080}.high{color:#ffa0a0}.partial{color:#ffd080}progress{width:100%;height:12px;accent-color:var(--accent)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;margin:6px 0}ul{padding-left:22px}li{margin:5px 0}details{margin:12px 0}summary{cursor:pointer;padding:8px 0}#drop{border:2px dashed var(--line);padding:14px;border-radius:10px;margin-top:12px}#drop.over{border-color:var(--accent)}[hidden]{display:none!important}
@@ -36,7 +36,7 @@ body{background:var(--bg);line-height:1.55}main{max-width:850px;padding:20px 16p
 <select id="scanmode"><option value="quick">Quick — distributed samples</option><option value="balanced" selected>Balanced — distributed samples + full hash</option><option value="deep">Deep — all raw bytes + full hash</option></select>
 <label id="quickhashlabel" hidden><input type="checkbox" id="quickhash"> Also calculate full SHA-256 in Quick mode</label>
 <label for="sourceurl">Original page URL (optional, for HTML or script scans)</label>
-<input id="sourceurl" type="text" spellcheck="false" autocomplete="off" placeholder="https://example.org/page">
+<input id="sourceurl" type="text" spellcheck="false" autocomplete="off" placeholder="https://example.org/page"><button type="button" id="clearsource">Clear original URL</button>
 <p class="muted">Used only for offline domain comparisons. When the original URL is unknown, absolute destinations may be external; this is not proof of a transfer. For a normal login form with an absolute action, supply its original page URL to distinguish same-domain submissions. Leave blank for unrelated files.</p>
 <label><input type="checkbox" id="lowmemory"> Low-memory streaming (smaller initial read and raw chunks; container limits unchanged)</label>
 <div id="folderwrap" hidden><label for="folderfiles">Scan a folder (supported browsers)</label><input id="folderfiles" type="file" webkitdirectory multiple><p class="muted">Only files you choose are accessible. Folder selection may not work on all phones.</p></div></details></section>
@@ -51,8 +51,8 @@ body{background:var(--bg);line-height:1.55}main{max-width:850px;padding:20px 16p
 </details></section></div><div class="view" id="view-urls"><section class="panel">
 <h2>URL checker</h2>
 <label for="urls">Paste one HTTP(S) URL per line</label>
-<textarea id="urls" rows="4" spellcheck="false" placeholder="https://example.com"></textarea>
-<button id="check" type="button">Check URLs locally</button>
+<textarea autocomplete="off" id="urls" rows="4" spellcheck="false" placeholder="https://example.com"></textarea>
+<button type="button" id="clearurls">Clear URL list</button><button id="check" type="button">Check URLs locally</button>
 <p class="muted">Uses a limited domain suffix and brand list; spelling similarities are not proof of phishing.</p>
 </section>
 </div><div class="view" id="view-reports"><section class="panel" id="overview">
@@ -60,7 +60,9 @@ body{background:var(--bg);line-height:1.55}main{max-width:850px;padding:20px 16p
 <div><strong id="countall">0</strong>Results</div><div><strong id="counthigh">0</strong>Likely malicious</div><div><strong id="countwarn">0</strong>Other indicators</div><div><strong id="countpartial">0</strong>Partially scanned</div>
 </div><label for="filter">Show results</label><select id="filter"><option value="all">All results</option><option value="risk">With indicators</option><option value="high">Likely malicious</option><option value="partial">Partially scanned</option></select>
 <p class="muted" id="reportretention" role="status">This session keeps up to 100 reports. Export reports you want to keep.</p>
-<p class="muted">JSON and text exports can include the full source URL and indicators from scanned files. Review them before sharing.</p>
+<p class="muted">Report copies and exports default to a redacted summary. Names, links, hashes, paths, findings and metadata are omitted. On-screen details, individual hash, IoC and metadata copies and database backups remain sensitive.</p>
+<label><input type="checkbox" id="fullreport" autocomplete="off"> Include sensitive details in the next report copy or export</label>
+<p class="muted">Full reports may contain private links and tokens. Copy all and exports include hidden results too. Clearing results also clears both URL fields. It cannot erase downloaded files, clipboard contents or saved history.</p>
 <div class="two"><button id="copyall" type="button" disabled>Copy all</button>
 <button id="exportjson" type="button" disabled>Export JSON</button>
 <button id="exportcsv" type="button" disabled>Export CSV</button>
@@ -68,7 +70,7 @@ body{background:var(--bg);line-height:1.55}main{max-width:850px;padding:20px 16p
 
 </section>
 <p id="emptyresults" class="empty">No matching results yet. Scan a file or check a URL to get started.</p><section id="results" aria-label="Scan results"></section>
-<details class="panel" id="historypanel"><summary>Local scan history</summary><label><input id="historyopt" type="checkbox"> Save result summaries on this browser</label><p class="muted">Off by default. When enabled, stores up to 100 future results: file/URL name, time, verdict, score and coverage. No file contents, hashes or IoCs. Names and URLs may be sensitive. Turning this off deletes saved history across V24.1 tabs on the same origin. Protected history requires browser storage and Web Locks; otherwise it is disabled. Close older SentinelScan versions before using history.</p><p id="historystatus" role="status">History is off.</p><div id="historylist"></div><button id="historyclear" type="button">Erase history</button></details></div><div class="view" id="view-settings"><section class="panel"><span class="eyebrow">PREFERENCES</span><h2>Settings</h2><label for="themechoice">Appearance</label><select id="themechoice"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select><p class="muted" id="prefstatus">Preferences are local to this browser.</p></section><details class="panel" id="intelpanel">
+<details class="panel" id="historypanel"><summary>Local scan history</summary><label><input id="historyopt" type="checkbox"> Save result summaries on this browser</label><p class="muted">Off by default. New summaries save only File or URL, time, verdict, score and coverage. Up to 100 records are shared across versions using this storage key on the same browser origin. Older versions can still save names and URLs. Close them before removing old labels. Erasing or turning history off deletes all shared records. Storage and Web Locks are required.</p><button type="button" id="historyredact" disabled>Remove old names and URLs</button><p id="historystatus"  role="status">History is off.</p><div id="historylist"></div><button id="historyclear" type="button">Erase history</button></details></div><div class="view" id="view-settings"><section class="panel"><span class="eyebrow">PREFERENCES</span><h2>Settings</h2><label for="themechoice">Appearance</label><select id="themechoice"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select><p class="muted" id="prefstatus">Preferences are local to this browser.</p></section><details class="panel" id="intelpanel">
 <summary>Offline threat intelligence &amp; custom signatures</summary>
 <p class="muted">Import only trusted lists. A match reflects your imported data, not independent verification. Nothing is downloaded or uploaded. Hash lists are stored in this browser when storage is available. Custom literal rules remain session-only. Stored lists are not independently verified or automatically updated.</p>
 <h3>SHA-256 database</h3>
@@ -1493,8 +1495,10 @@ function entryEvidence(x){
  const m=x.identity;
  return m?' · #'+m.entry+' · '+m.source+' · '+m.label+' · SHA-256 '+m.sha256:'';
 }
-function report(r){return [r.name,'SentinelScan V31.1 RC1',...(r.feed?[feedText(r.feed)]:[]),'Type: '+r.type+(r.containerFormat?' ('+r.containerFormat+')':''),...(r.size===null?[]:['Size: '+r.size+' bytes','SHA-256: '+r.hash,...(r.inspectedBytes!==undefined?['Scan mode: '+r.mode,'Raw bytes inspected: '+r.inspectedBytes+' / '+r.size,'Bytes hashed: '+r.hashedBytes,'Scan duration: '+r.elapsedMs+' ms','Hash engine: '+r.hashEngine]:[]),...(r.sourceURL?['Original page URL (user supplied): '+r.sourceURL.href]:[])]),'Verdict: '+verdict(r),r.unscorable?'No score assigned':'Heuristic score (not probability): '+score(r)+'/100','Evidence: '+evidence(r),...(hasIntelligenceMatch(r)?['Intelligence match: supplied list assertion; not independent proof of malware. Review provenance even when heuristic score is zero.']:[]),...scoreDetails(r).notes,...(r.contextNotes?.size?['Static analysis notes:',...r.contextNotes]:[]),...(r.partial.size?['Partially scanned:',...r.partial]:[]),...(intelDescription(r)?[intelDescription(r)]:[]),'Findings:',...([...r.findings.values()].map(x=>'+'+x.weight+' '+x.reason)),...(r.findings.size?[]:['No weighted findings']),iocText(r),...(r.executables?.length?['Executable metadata (not signature verification):',executableText(r)]:[]),...(r.android?.length?['Android package metadata:',androidText(r)]:[]),...(r.entries.length?['Container entries and streams:',...r.entries.map(x=>x.name+' | '+x.size+' bytes | '+x.status+entryEvidence(x))]:[]),'Static heuristics only; not a replacement for antivirus.'].join('\n');}
-async function copyText(t){try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(t);$('status').textContent='Copied to clipboard.';}catch(e){$('copybox').hidden=false;$('manual').value=t;$('manual').scrollIntoView({block:'center'});$('manual').focus();$('manual').select();}}
+function report(r){return [r.name,'SentinelScan V31.2 RC1',...(r.feed?[feedText(r.feed)]:[]),'Type: '+r.type+(r.containerFormat?' ('+r.containerFormat+')':''),...(r.size===null?[]:['Size: '+r.size+' bytes','SHA-256: '+r.hash,...(r.inspectedBytes!==undefined?['Scan mode: '+r.mode,'Raw bytes inspected: '+r.inspectedBytes+' / '+r.size,'Bytes hashed: '+r.hashedBytes,'Scan duration: '+r.elapsedMs+' ms','Hash engine: '+r.hashEngine]:[]),...(r.sourceURL?['Original page URL (user supplied): '+r.sourceURL.href]:[])]),'Verdict: '+verdict(r),r.unscorable?'No score assigned':'Heuristic score (not probability): '+score(r)+'/100','Evidence: '+evidence(r),...(hasIntelligenceMatch(r)?['Intelligence match: supplied list assertion; not independent proof of malware. Review provenance even when heuristic score is zero.']:[]),...scoreDetails(r).notes,...(r.contextNotes?.size?['Static analysis notes:',...r.contextNotes]:[]),...(r.partial.size?['Partially scanned:',...r.partial]:[]),...(intelDescription(r)?[intelDescription(r)]:[]),'Findings:',...([...r.findings.values()].map(x=>'+'+x.weight+' '+x.reason)),...(r.findings.size?[]:['No weighted findings']),iocText(r),...(r.executables?.length?['Executable metadata (not signature verification):',executableText(r)]:[]),...(r.android?.length?['Android package metadata:',androidText(r)]:[]),...(r.entries.length?['Container entries and streams:',...r.entries.map(x=>x.name+' | '+x.size+' bytes | '+x.status+entryEvidence(x))]:[]),'Static heuristics only; not a replacement for antivirus.'].join('\n');}
+let copyGeneration=0;
+function resetCopy(){copyGeneration++;$('copybox').hidden=true;$('manual').value='';}
+async function copyText(t){resetCopy();const generation=copyGeneration;try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(t);if(generation!==copyGeneration)return;$('status').textContent='Copied to clipboard.';}catch(e){if(generation!==copyGeneration)return;$('copybox').hidden=false;$('manual').value=t;$('manual').scrollIntoView({block:'center'});$('manual').focus();$('manual').select();}}
 const REPORT_LIMIT=100,session=[];
 let discardedReports=0;
 let overviewCounts={high:0,warn:0,incomplete:0};
@@ -1507,19 +1511,32 @@ function refreshOverview(added=null){
  const notice=discardedReports?'Showing the latest '+REPORT_LIMIT+' reports. '+discardedReports+' older report(s) were removed and are no longer available to export.':'This session keeps up to '+REPORT_LIMIT+' reports. Export reports you want to keep.';
  const retention=$('reportretention');if(retention.textContent!==notice)retention.textContent=notice;
 }
+// Shared summaries contain only fixed labels and derived numeric fields.
+function redactedRow(r){
+ return {release:'V31.2 RC1',privacy:'Redacted',type:r.size===null?'URL':'File',
+  score:r.unscorable?null:score(r),verdict:verdict(r),
+  status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',
+  limitCount:r.partial.size,coveragePercent:r.size>0&&Number.isFinite(r.inspectedBytes)?Math.floor(100*r.inspectedBytes/r.size):null};
+}
+function takeFull(){const box=$('fullreport');const full=box.checked===true;box.checked=false;return full;}
+function shareText(r,full){return full?report(r):Object.entries(redactedRow(r)).map(([k,v])=>k+' — '+(v??'N/A')).join('\n');}
+function copyReports(items){const full=takeFull();return copyText(items.map(x=>shareText(x.r,full)).join('\n\n--------------------\n\n'));}
+function clearInputs(){ $('sourceurl').value='';$('urls').value='';takeFull();resetCopy(); }
 function exportReport(kind){
- const row=({r})=>({release:'V31.1 RC1',name:r.name,size:r.size,type:r.type,containerFormat:r.containerFormat||null,hash:r.hash,score:r.unscorable?null:score(r),status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',limits:JSON.stringify([...r.partial]),publicFeed:r.feed||null,feedSummary:r.feed?feedText(r.feed):'N/A',hashStatus:r.intelHashStatus||'N/A',ruleCount:r.intelRuleCount??0,hashCount:r.intelHashCount??0,verdict:verdict(r),evidence:evidence(r),scoring:r.unscorable?null:scoreDetails(r),contextNotes:[...(r.contextNotes||[])],partial:[...r.partial],findings:[...r.findings.values()],iocs:Object.fromEntries(Object.entries(r.iocs).map(([k,v])=>[k,[...v]])),entryMatches:r.entries.filter(x=>x.identity).map(x=>x.identity),entries:r.entries,executables:r.executables||[],android:r.android||[],mode:r.mode,inspectedBytes:r.inspectedBytes,hashedBytes:r.hashedBytes,elapsedMs:r.elapsedMs,hashEngine:r.hashEngine,byteEngine:r.byteEngine,sourceURL:r.sourceURL?.href||null,intelligence:{hashCount:r.intelHashCount??0,ruleCount:r.intelRuleCount??0,entriesChecked:r.intelEntriesChecked??0,hashStatus:r.intelHashStatus??'Not applicable'}});
+ if(!session.length)return;
+ const full=takeFull();resetCopy();
+ const row=({r})=>!full?redactedRow(r):({release:'V31.2 RC1',name:r.name,size:r.size,type:r.type,containerFormat:r.containerFormat||null,hash:r.hash,score:r.unscorable?null:score(r),status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',limits:JSON.stringify([...r.partial]),publicFeed:r.feed||null,feedSummary:r.feed?feedText(r.feed):'N/A',hashStatus:r.intelHashStatus||'N/A',ruleCount:r.intelRuleCount??0,hashCount:r.intelHashCount??0,verdict:verdict(r),evidence:evidence(r),scoring:r.unscorable?null:scoreDetails(r),contextNotes:[...(r.contextNotes||[])],partial:[...r.partial],findings:[...r.findings.values()],iocs:Object.fromEntries(Object.entries(r.iocs).map(([k,v])=>[k,[...v]])),entryMatches:r.entries.filter(x=>x.identity).map(x=>x.identity),entries:r.entries,executables:r.executables||[],android:r.android||[],mode:r.mode,inspectedBytes:r.inspectedBytes,hashedBytes:r.hashedBytes,elapsedMs:r.elapsedMs,hashEngine:r.hashEngine,byteEngine:r.byteEngine,sourceURL:r.sourceURL?.href||null,intelligence:{hashCount:r.intelHashCount??0,ruleCount:r.intelRuleCount??0,entriesChecked:r.intelEntriesChecked??0,hashStatus:r.intelHashStatus??'Not applicable'}});
  const csv=x=>{let t=String(x??'');if(/^[\s]*[=+@-]|^[\t\r\n]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
- const cols=['name','size','type','containerFormat','hash','score','verdict','evidence','mode','inspectedBytes','hashedBytes','elapsedMs','contextNotes','status','limits','feedSummary','hashStatus','hashCount','ruleCount','release','entryMatches'];
+ const cols=!full?Object.keys(redactedRow(session[0].r)):['name','size','type','containerFormat','hash','score','verdict','evidence','mode','inspectedBytes','hashedBytes','elapsedMs','contextNotes','status','limits','feedSummary','hashStatus','hashCount','ruleCount','release','entryMatches'];
  const parts=[];
  if(kind==='json'){parts.push('[\n');for(let i=0;i<session.length;i++){if(i)parts.push(',\n');parts.push(JSON.stringify(row(session[i]),null,2));}parts.push('\n]');}
  else if(kind==='csv'){parts.push(cols.join(','));for(const item of session){const r=row(item);parts.push('\r\n',cols.map(k=>csv(k==='entryMatches'?JSON.stringify(r[k]):r[k])).join(','));}}
- else{for(let i=0;i<session.length;i++){if(i)parts.push('\n\n--------------------\n\n');parts.push(report(session[i].r));}}
+ else{for(let i=0;i<session.length;i++){if(i)parts.push('\n\n--------------------\n\n');parts.push(shareText(session[i].r,full));}}
  const mime=kind==='json'?'application/json':kind==='csv'?'text/csv':'text/plain';
- const blob=new Blob(parts,{type:mime+';charset=utf-8'}),url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download='scanner-report.'+kind;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const blob=new Blob(parts,{type:mime+';charset=utf-8'}),url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download='scanner-report-'+(full?'sensitive':'redacted')+'.'+kind;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 async function benchmark(){if(busy)return;setBusy(true);const lines=[];try{await initHash();const data=new Uint8Array(8*MiB);for(let i=0;i<data.length;i+=4096)data[i]=i/4096%251;let reference='';for(const [label,create] of [['JavaScript',()=>new SHA256()],...(wasmHash?[['WebAssembly',()=>new FastSHA256()]]:[])]){const times=[];let digest;for(let j=0;j<3;j++){await new Promise(r=>setTimeout(r,0));const h=create(),t=performance.now();h.update(data);digest=h.digest();times.push(performance.now()-t);}times.sort((a,b)=>a-b);if(!reference)reference=digest;lines.push(label+': '+(8000/Math.max(1,times[1])).toFixed(1)+' MiB/s (median of 3, '+(digest===reference?'hash matches':'HASH MISMATCH')+')');$('benchout').textContent=lines.join('\n');}if(!wasmHash)lines.push('WebAssembly unavailable; JavaScript fallback in use.');await initByteKernel();if(byteKernel){const b=new Uint8Array(65536);for(let i=0;i<b.length;i++)b[i]=(i*31+Math.floor(i/251))%256;const counts=new Uint32Array(256);for(const [label,fn] of [['JavaScript histogram',()=>histogramJS(b,counts)],['WebAssembly histogram',()=>histogramKernel(b,counts,byteKernel)],['JavaScript CRC-32',()=>crc32JS(b)],['WebAssembly CRC-32',()=>crcKernel(b,byteKernel)]]){for(let i=0;i<32;i++)fn();const times=[];for(let j=0;j<3;j++){await new Promise(r=>setTimeout(r,0));const start=performance.now();for(let k=0;k<128;k++)fn();times.push(performance.now()-start);}times.sort((a,b)=>a-b);lines.push(label+': '+(8000/Math.max(1,times[1])).toFixed(1)+' MiB/s (median of 3, 8 MiB total)');}}else lines.push('Optional byte kernel unavailable; JavaScript fallback.');const file=new File([data],'benchmark.bin');const r=await scanForUI(file,()=>{},'',null,{mode:'deep'});lines.push('Deep scan: '+(8000/Math.max(1,r.elapsedMs)).toFixed(1)+' MiB/s; '+(r.hash===reference?'hash matches':'HASH MISMATCH')+'; '+r.inspectedBytes+' raw bytes inspected.');}catch(e){lines.push('Benchmark failed: '+e.message);}finally{stopWorker();$('benchout').textContent=lines.join('\n');setBusy(false);}}
-function render(r){
+function render(r){takeFull();
  const card=el('article'),s=score(r);card.dataset.tone=r.unscorable?'medium':verdict(r)==='Likely malicious'?'high':r.partial.size||s>=20||hasIntelligenceMatch(r)?'medium':'low';card.append(el('h2',r.name));
  if(r.unscorable)card.append(el('span',verdict(r),'badge medium'));else card.append(el('span',verdict(r),'badge '+((verdict(r)==='Antivirus test signature'||verdict(r)==='Unverified antivirus test marker')?'medium':s>=(r.size===null?70:60)?'high':s>=20||hasIntelligenceMatch(r)?'medium':'low')),el('span',s+'/100','badge'));
  if(r.partial.size)card.append(el('span','Partially scanned','badge partial'));
@@ -1551,7 +1568,7 @@ function render(r){
  const d=el('details');d.append(el('summary','Container entries and streams ('+r.entries.length+' listed)'));d.addEventListener('toggle',()=>{if(!d.open||d.dataset.ready)return;d.dataset.ready='1';const l=el('ul'),fragment=document.createDocumentFragment();for(const x of r.entries)fragment.append(el('li',x.name+' — '+x.size+' bytes — '+x.status+entryEvidence(x)));l.append(fragment);d.append(l);});card.append(d);}
  if(r.executables?.length){const d=el('details');d.append(el('summary','Executable metadata ('+r.executables.length+' records)'));d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.ready){d.dataset.ready='1';addEntropyView(d,r);d.append(el('pre',executableText(r)),button('Copy executable metadata',()=>copyText(executableText(r))));}});card.append(d);}
  if(r.android?.length){const d=el('details');d.append(el('summary','Android package metadata ('+r.android.length+' records)'));d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.ready){d.dataset.ready='1';d.append(el('pre',androidText(r)),button('Copy Android metadata',()=>copyText(androidText(r))));}});card.append(d);}
- card.append(button('Copy report',()=>copyText(report(r))));
+ card.append(button('Copy report',()=>copyReports([{r}])));
  const full=session.length===REPORT_LIMIT;
  if(full){session.shift().card.remove();discardedReports++;}
  $('results').append(card);
@@ -1559,7 +1576,7 @@ function render(r){
  try{saveHistoryResult(r);}catch(e){/* optional history never blocks scanning */}
 }
 let busy=false;
-function setBusy(value){busy=value;for(const id of ['files','sourceurl','test','clear','check','scanmode','quickhash','hashdbfile','hashdbclear','rulesfile','rulesclear','lowmemory','benchmark','hashdbmode','folderfiles','protectrun'])$(id).disabled=value; $('hashdbbackup').disabled=value||!currentIntel.hashes.size;$('hashdbretry').disabled=value;$('progress').hidden=!value;$('progress').value=0;$('cancel').disabled=!value||!activeAbort;$('pause').disabled=!value||!activeAbort;if(!value){setPaused(false);$('pause').textContent='Pause scan';}syncModes();}
+function setBusy(value){busy=value;for(const id of ['files','sourceurl','clearsource','clearurls','test','clear','check','scanmode','quickhash','hashdbfile','hashdbclear','rulesfile','rulesclear','lowmemory','benchmark','hashdbmode','folderfiles','protectrun'])$(id).disabled=value; $('hashdbbackup').disabled=value||!currentIntel.hashes.size;$('hashdbretry').disabled=value;$('progress').hidden=!value;$('progress').value=0;$('cancel').disabled=!value||!activeAbort;$('pause').disabled=!value||!activeAbort;if(!value){setPaused(false);$('pause').textContent='Pause scan';}syncModes();}
 function updateMode(){const mode=$('scanmode').value;$('quickhashlabel').hidden=mode!=='quick';$('modeinfo').textContent=mode==='quick'?(currentIntel.hashes.size?'Up to 4 MiB of distributed samples. Imported database requires full SHA-256.':'Up to 4 MiB of distributed samples. Full SHA-256 is optional.'):mode==='deep'?'All raw bytes, full SHA-256, bounded memory. Large files can take considerable time.':'Full SHA-256 and up to 16 MiB of distributed content inspection.';syncModes();}
 function updateMetrics(m,phase){
  if(!m)return;
@@ -2028,7 +2045,18 @@ function showView(name,scroll=true){
 function syncModes(){for(const b of document.querySelectorAll('[data-mode]')){b.setAttribute('aria-pressed',String(b.dataset.mode===$('scanmode').value));b.disabled=busy;}}
 function applyTheme(){const t=$('themechoice').value;document.documentElement.dataset.theme=t==='system'?(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;}
 function savePreferences(){try{const old=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');localStorage.setItem(PREF_KEY,JSON.stringify({theme:$('themechoice').value,history:old.history===true}));return true;}catch(e){$('prefstatus').textContent='Browser storage unavailable. Preferences are session-only.';return false;}}
-function renderHistory(){const target=$('historylist');target.replaceChildren();$('historystatus').textContent=historyProblem|| (historyEnabled?'History is on · '+historyItems.length+' saved summaries.':'History is off.');if(!$('historypanel').open)return;for(const h of historyItems){const row=el('div',undefined,'historyrow');row.append(el('strong',h.name),el('small',new Date(h.time).toLocaleString()+' · '+h.verdict+' · '+h.score+'/100'+(h.coverage===null?'':' · '+h.coverage+'% raw coverage')));target.append(row);}}
+function oldLabel(h){return !['File','URL','Earlier scan'].includes(h.name);}
+function redactHistory(){
+ return historyTask(()=>{
+  const v=readHistory();if(!v?.enabled){syncHistory(v);return;}
+  const next=nextHistory(v,true);
+  next.items=v.items.map(h=>({name:oldLabel(h)?'Earlier scan':h.name,time:h.time,score:h.score,
+    coverage:/^\d{1,3}(?:\.\d+)?$/.test(h.coverage)?h.coverage:null,
+    verdict:['Antivirus test signature','Unverified antivirus test marker','Likely malicious','Intelligence match — review source','Suspicious','Indeterminate','Low-level indicators found','No known indicators found'].includes(h.verdict)?h.verdict:'Earlier verdict'}));
+  writeHistory(next);localStorage.removeItem(LEGACY_HISTORY_KEY);syncHistory(next);
+ });
+}
+function renderHistory(){const count=historyItems.filter(oldLabel).length;$('historyredact').disabled=!historyReady||!count;const target=$('historylist');target.replaceChildren();$('historystatus').textContent=historyProblem|| (historyEnabled?'History is on · '+historyItems.length+' saved summaries · '+count+' older labels.':'History is off.');if(!$('historypanel').open)return;for(const h of historyItems){const row=el('div',undefined,'historyrow');row.append(el('strong',h.name),el('small',new Date(h.time).toLocaleString()+' · '+h.verdict+' · '+h.score+'/100'+(h.coverage===null?'':' · '+h.coverage+'% raw coverage')));target.append(row);}}
 function validHistory(items){return Array.isArray(items)?items.filter(h=>h&&typeof h.name==='string'&&h.name.length<=500&&Number.isFinite(h.time)&&typeof h.verdict==='string'&&h.verdict.length<=100&&Number.isFinite(h.score)&&(h.coverage===null||typeof h.coverage==='string')).slice(0,100):[];}
 function readHistory(){const raw=localStorage.getItem(HISTORY_KEY);if(raw===null)return null;const v=JSON.parse(raw);if(!v||typeof v.enabled!=='boolean'||typeof v.revision!=='string'||!/^[-0-9a-f]{36}$/.test(v.revision)||!Array.isArray(v.items))throw Error('Invalid history record');return {enabled:v.enabled,revision:v.revision,items:v.enabled?validHistory(v.items):[]};}
 function writeHistory(v){localStorage.setItem(HISTORY_KEY,JSON.stringify(v));}
@@ -2042,7 +2070,7 @@ function saveHistoryResult(r){
  if(r.unscorable)return;
  if(!historyReady)return;
  let captured;try{captured=readHistory();}catch(e){historyFailure();return;}if(!captured?.enabled)return;
- const summary={name:String(r.name).slice(0,500),time:Date.now(),verdict:verdict(r),score:score(r),coverage:r.size!==null&&r.inspectedBytes!==undefined?coverageText(r.inspectedBytes,r.size):null};
+ const summary={name:r.size===null?'URL':'File',time:Date.now(),verdict:verdict(r),score:score(r),coverage:r.size!==null&&r.inspectedBytes!==undefined?coverageText(r.inspectedBytes,r.size):null};
  historyTask(()=>{const v=readHistory();if(!v?.enabled||v.revision!==captured.revision){syncHistory(v);return;}v.items.unshift(summary);v.items.length=Math.min(100,v.items.length);writeHistory(v);syncHistory(v);});
 }
 function setupV19(){
@@ -2057,7 +2085,8 @@ function setupV19(){
   });
   window.addEventListener('storage',e=>{if(e.key===HISTORY_KEY||e.key===null){try{syncHistory(readHistory());}catch(err){historyFailure();}}});
  }
- $('historyopt').addEventListener('change',()=>{const enabled=$('historyopt').checked;historyTask(()=>{const v=readHistory();if(!v)throw Error('History storage was removed');const next=nextHistory(v,enabled);writeHistory(next);localStorage.removeItem(LEGACY_HISTORY_KEY);syncHistory(next);});});
+ $('historyredact').addEventListener('click',redactHistory);
+ $('historyopt').addEventListener('change',()=>{const enabled=$('historyopt').checked;historyTask(()=>{const v=readHistory();if(!v)throw Error('History storage was removed');if(v.enabled===enabled){syncHistory(v);return;}const next=nextHistory(v,enabled);writeHistory(next);localStorage.removeItem(LEGACY_HISTORY_KEY);syncHistory(next);});});
  $('historyclear').addEventListener('click',()=>{historyTask(()=>{const v=readHistory();if(!v)throw Error('History storage was removed');const next=nextHistory(v,v.enabled);writeHistory(next);localStorage.removeItem(LEGACY_HISTORY_KEY);syncHistory(next);});});
  for(const b of document.querySelectorAll('#navigation [data-view]'))b.addEventListener('click',()=>showView(b.dataset.view));
  for(const b of document.querySelectorAll('[data-mode]'))b.addEventListener('click',()=>{if(busy)return;$('scanmode').value=b.dataset.mode;updateMode();});
@@ -2076,8 +2105,13 @@ function startup(){
  $('cancel').addEventListener('click',()=>{if(!activeAbort)return;activeAbort.abort();setPaused(false);$('cancel').disabled=true;activeReject?.(Error('Scan cancelled'));});
  $('pause').addEventListener('click',()=>{if(!activeAbort)return;setPaused(!pauseRequested);$('pause').textContent=pauseRequested?'Resume scan':'Pause scan';sendWorkerPause(pauseRequested);$('status').textContent=pauseRequested?'Pause requested — finishes current chunk or container operation.':'Resuming scan…';});
  $('filter').addEventListener('change',refreshOverview);
- $('copyall').addEventListener('click',()=>copyText(session.map(x=>report(x.r)).join('\n\n--------------------\n\n')));
- $('clear').addEventListener('click',()=>{session.length=0;discardedReports=0;$('results').replaceChildren();refreshOverview();$('copybox').hidden=true;$('manual').value='';$('scanmetrics').hidden=true;$('status').textContent='Ready.';});
+ $('copyall').addEventListener('click',()=>copyReports(session));
+ $('clearurls').addEventListener('click',()=>{$('urls').value='';});
+ $('clearsource').addEventListener('click',()=>{$('sourceurl').value='';});
+ takeFull();
+ window.addEventListener('pagehide',()=>{takeFull();resetCopy();});
+ window.addEventListener('pageshow',()=>{takeFull();});
+ $('clear').addEventListener('click',()=>{clearInputs();session.length=0;discardedReports=0;$('results').replaceChildren();refreshOverview();$('copybox').hidden=true;$('manual').value='';$('scanmetrics').hidden=true;$('status').textContent='Ready.';});
  $('check').addEventListener('click',()=>{try{const text=$('urls').value;let count=0,more=false;for(const match of text.matchAll(/[^\r\n]+/g)){const line=match[0].trim();if(!line)continue;if(count===100){more=true;break;}render(checkURL(line));count++;}$('status').textContent=more?'Checked first 100 URLs; remaining URLs not checked.':'Checked '+count+' URL(s).';if(count&&currentView==='urls')showView('reports');}catch(e){showError(e);}});
  $('test').addEventListener('click',selfTest);$('benchmark').addEventListener('click',benchmark);for(const kind of ['json','csv','txt'])$('export'+kind).addEventListener('click',()=>{try{exportReport(kind);}catch(e){showError(e);}});$('scanmode').addEventListener('change',updateMode);updateMode();
  try{$('engine').textContent=prepareWorker()?'Background scanning available (local worker with fallback).':'Using cooperative local scanning.';}catch(e){$('engine').textContent='Using cooperative local scanning.';}
