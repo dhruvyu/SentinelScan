@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>SentinelScan V27 RC1 — local static file scanner · V31.4 compatibility patch</title>
+<title>SentinelScan V27 RC1 — local static file scanner · V31.5 compatibility patch</title>
 <style>
 :root{color-scheme:dark;--bg:#10141b;--panel:#1b2330;--line:#374354;--text:#edf2f8;--muted:#b4c0cf;--accent:#92c8ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:16px}h1{font-size:1.75rem;margin:8px 0}h2{font-size:1.2rem;margin:0 0 10px}h3{font-size:1rem;margin:16px 0 6px}p{margin:8px 0}.panel,article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;overflow-wrap:anywhere}.muted,small{color:var(--muted)}button,input,textarea{font:inherit;color:inherit}button,input[type=file],textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:9px;padding:10px;background:#111923}button{background:#253b55;color:var(--text);cursor:pointer;margin:6px 0}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input::file-selector-button{font:inherit;padding:9px;border:0;border-radius:6px;background:#365475;color:white;margin-right:8px}textarea{resize:vertical}label{display:block;margin:6px 0}.banner{background:#49292c;border:1px solid #ed9097;padding:12px;border-radius:9px;white-space:pre-wrap}.badge{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:4px 8px;font-weight:700;margin:3px 4px 3px 0}.low{color:#c1d0df}.medium{color:#ffd080}.high{color:#ffa0a0}.partial{color:#ffd080}progress{width:100%;height:12px;accent-color:var(--accent)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;margin:6px 0}ul{padding-left:22px}li{margin:5px 0}details{margin:12px 0}summary{cursor:pointer;padding:8px 0}#drop{border:2px dashed var(--line);padding:14px;border-radius:10px;margin-top:12px}#drop.over{border-color:var(--accent)}[hidden]{display:none!important}
@@ -17,6 +17,27 @@
 :root{--bg:#0b101b;--panel:#151e2d;--line:#2e3b50;--text:#edf3fc;--muted:#a7b6ca;--accent:#8abaff;--field:#0e1624;--primary:#2459b9;--soft:#1c2c45;--nav:#101a29;--danger:#ffa0a0;--warning:#ffd080;--good:#93e6af}
 :root[data-theme="light"]{color-scheme:light;--bg:#edf2f9;--panel:#fff;--line:#c7d3e2;--text:#182942;--muted:#52637a;--accent:#2257b0;--field:#f4f7fc;--primary:#2459b9;--soft:#e8effb;--nav:#fff;--danger:#a92735;--warning:#815200;--good:#146b42}
 body{background:var(--bg);line-height:1.55}main{max-width:850px;padding:20px 16px calc(100px + env(safe-area-inset-bottom));}h1{font-size:1.52rem;letter-spacing:-.045em;margin:0}h1 small{font-size:.69rem;letter-spacing:0;margin-left:5px;border:1px solid var(--line);border-radius:20px;padding:3px 7px;vertical-align:middle}h2{font-size:1.24rem;letter-spacing:-.025em}h3{font-size:.98rem}p{margin:7px 0}.masthead{display:flex;align-items:center;gap:13px;padding:8px 0 10px}.masthead p{margin:1px 0}.brandmark{display:grid;place-items:center;width:53px;height:53px;border:1px solid var(--line);border-radius:17px;background:var(--soft);color:var(--accent);flex:none}.privacyline{font-size:.84rem;font-weight:650;color:var(--good);margin:0 0 14px}.privacyline span{margin-right:4px}.statusbar{border:1px solid var(--line);border-radius:11px;background:var(--field);padding:5px 12px;font-size:.86rem;overflow-wrap:anywhere}.panel,article{border-radius:19px;padding:19px;margin:15px 0;background:var(--panel);box-shadow:0 8px 24px #0000000d}.hero{border-top:3px solid var(--accent)}.hero h2{font-size:1.7rem;line-height:1.2;max-width:25ch;margin-top:8px}.eyebrow{font-size:.71rem;letter-spacing:.13em;font-weight:750;color:var(--accent)}select{max-width:100%;width:100%}button,select,input[type=file],input[type=text],textarea,#trusted,#sourceurl,#filter,#scanmode,#hashdbmode{background:var(--field)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:11px;min-height:48px;font:inherit}button{font-weight:650;background:var(--soft)!important}button:not(:disabled):active{transform:translateY(1px)}button:disabled{opacity:.48;cursor:default}button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}#check,#viewreports{background:var(--primary)!important;color:white!important}#cancel{color:var(--danger)!important}#files{background:var(--panel)!important}input::file-selector-button{background:var(--primary);color:#fff;border-radius:8px}input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:var(--accent)}.pickarea{background:var(--field);border:1px solid var(--line);border-radius:15px;padding:13px;margin:14px 0}.pickarea label{font-weight:650}.modepicker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0 9px}.modepicker button{margin:0;min-height:69px;padding:7px 3px;line-height:1.3}.modepicker button strong,.modepicker button small{display:block}.modepicker small{font-size:.7rem;font-weight:450}.modepicker button[aria-pressed=true]{border:2px solid var(--accent)!important;color:var(--accent)!important}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.two button{margin:3px 0}.advanced{border-top:1px solid var(--line);padding-top:7px}summary{font-weight:650;min-height:42px;overflow-wrap:anywhere}#scanmetrics,#summarybar div{background:var(--field);border:1px solid var(--line);border-radius:12px}#summarybar{gap:10px;margin:14px 0}#summarybar div{font-size:.8rem;color:var(--muted);padding:13px}#summarybar strong{font-size:1.85rem;color:var(--text);line-height:1.1;margin-bottom:4px;font-variant-numeric:tabular-nums}#counthigh{color:var(--danger)!important}#countpartial{color:var(--warning)!important}.empty{color:var(--muted);border:1px dashed var(--line);border-radius:15px;padding:24px;text-align:center}#results article{border-left:3px solid var(--line);contain-intrinsic-size:auto 420px}#results article[data-tone=high]{border-left-color:var(--danger)}#results article[data-tone=medium]{border-left-color:var(--warning)}.badge{font-size:.82rem;border-radius:20px;padding:5px 9px;border-width:1px}.low{color:var(--muted)}.medium,.partial,.warn{color:var(--warning)}.high,.bad{color:var(--danger)}.good{color:var(--good)}.banner{color:#ffe1e1;background:#49292c}.muted{color:var(--muted)}pre{background:var(--field);border-radius:10px;padding:10px;overflow-wrap:anywhere}progress{height:9px;accent-color:var(--accent)}.metricbar{margin:12px 0}.metricbar label{font-size:.85rem;color:var(--muted)}.metricbar progress{display:block}.historyrow{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.historyrow small{display:block}.entropyrow{margin:9px 0}.entropyrow label{font-size:.8rem;margin:0}#navigation{position:fixed;z-index:10;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px max(12px,calc((100vw - 820px)/2)) calc(8px + env(safe-area-inset-bottom));background:var(--nav);border-top:1px solid var(--line)}#navigation button{margin:0;min-height:54px;border:0!important;background:transparent!important;font-size:.76rem;color:var(--muted)!important;line-height:1.2}#navigation button span{display:block;font-size:1.35rem;margin-bottom:4px}#navigation button[aria-current=page]{color:var(--accent)!important;background:var(--soft)!important}#copybox{border-color:var(--accent)}@media(min-width:720px){main{padding-top:30px}#summarybar{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:26px}}@media(max-width:360px){main{padding-left:10px;padding-right:10px}.panel,article{padding:13px}.modepicker{gap:4px}.modepicker small{font-size:.62rem}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* Keep labels readable when screen width or large text leaves little space. */
+html{scroll-padding-bottom:var(--nav-space,100px)}
+main{padding-bottom:max(calc(100px + env(safe-area-inset-bottom)),var(--nav-space,100px))}
+.masthead>div:last-child,.modepicker button,.two button,#navigation button{min-width:0;overflow-wrap:anywhere}
+#navigation{grid-template-columns:repeat(4,minmax(0,1fr))}
+#navigation button{padding:6px 2px}
+summary{min-height:48px}
+label:has(input[type=checkbox]){min-height:44px;padding-block:8px}
+button:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.modepicker small{font-size:.8rem}
+.modepicker{grid-template-columns:1fr;gap:7px}
+.modepicker button{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:10px 12px;min-height:50px;text-align:left}
+.modepicker button[aria-pressed=true] strong::before{content:"✓ ";font-size:.9em}
+.modepicker button small{font-size:.8rem}
+@media(min-width:32em){
+ .modepicker{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .modepicker button{display:block;text-align:center;padding:8px 3px;min-height:70px}
+}
+@media(max-width:23em){.two{grid-template-columns:1fr}.brandmark{width:42px;height:42px}.masthead{gap:9px}}
+@media(max-height:27em){#navigation button span{display:none}#navigation button{min-height:48px}}
+@media(max-width:19em){#navigation{grid-template-columns:repeat(2,minmax(0,1fr))}#navigation button span{display:none}}
 </style>
 </head>
 <body>
@@ -101,6 +122,10 @@ body{background:var(--bg);line-height:1.55}main{max-width:850px;padding:20px 16p
 <h2>Self-test</h2>
 <button id="test" type="button">Run built-in tests</button>
 <pre id="testout" aria-live="polite"></pre>
+<h3>Screen layout</h3>
+<p class="muted">Check Settings, navigation and scan mode buttons at your current screen size. Run again after rotating or changing text size. Measurements stay on this device.</p>
+<button type="button" id="layoutcheck">Check screen layout</button>
+<pre id="layoutout" aria-live="polite" hidden></pre>
 <button id="benchmark" type="button">Run local performance benchmark</button>
 <pre id="benchout" aria-live="polite"></pre>
 </section>
@@ -1509,7 +1534,7 @@ function entryEvidence(x){
  const m=x.identity;
  return m?' · #'+m.entry+' · '+m.source+' · '+m.label+' · SHA-256 '+m.sha256:'';
 }
-function report(r){return [r.name,'SentinelScan V31.4 RC1',...(r.feed?[feedText(r.feed)]:[]),'Type: '+r.type+(r.containerFormat?' ('+r.containerFormat+')':''),...(r.size===null?[]:['Size: '+r.size+' bytes','SHA-256: '+r.hash,...(r.inspectedBytes!==undefined?['Scan mode: '+r.mode,'Raw bytes inspected: '+r.inspectedBytes+' / '+r.size,'Bytes hashed: '+r.hashedBytes,'Scan duration: '+r.elapsedMs+' ms','Hash engine: '+r.hashEngine]:[]),...(r.sourceURL?['Original page URL (user supplied): '+r.sourceURL.href]:[])]),'Verdict: '+verdict(r),r.unscorable?'No score assigned':'Heuristic score (not probability): '+score(r)+'/100','Evidence: '+evidence(r),...(hasIntelligenceMatch(r)?['Intelligence match: supplied list assertion; not independent proof of malware. Review provenance even when heuristic score is zero.']:[]),...scoreDetails(r).notes,...(r.contextNotes?.size?['Static analysis notes:',...r.contextNotes]:[]),...(r.partial.size?['Partially scanned:',...r.partial]:[]),...(intelDescription(r)?[intelDescription(r)]:[]),'Findings:',...([...r.findings.values()].map(x=>'+'+x.weight+' '+x.reason)),...(r.findings.size?[]:['No weighted findings']),iocText(r),...(r.executables?.length?['Executable metadata (not signature verification):',executableText(r)]:[]),...(r.android?.length?['Android package metadata:',androidText(r)]:[]),...(r.entries.length?['Container entries and streams:',...r.entries.map(x=>x.name+' | '+x.size+' bytes | '+x.status+entryEvidence(x))]:[]),'Static heuristics only; not a replacement for antivirus.'].join('\n');}
+function report(r){return [r.name,'SentinelScan V31.5 RC1',...(r.feed?[feedText(r.feed)]:[]),'Type: '+r.type+(r.containerFormat?' ('+r.containerFormat+')':''),...(r.size===null?[]:['Size: '+r.size+' bytes','SHA-256: '+r.hash,...(r.inspectedBytes!==undefined?['Scan mode: '+r.mode,'Raw bytes inspected: '+r.inspectedBytes+' / '+r.size,'Bytes hashed: '+r.hashedBytes,'Scan duration: '+r.elapsedMs+' ms','Hash engine: '+r.hashEngine]:[]),...(r.sourceURL?['Original page URL (user supplied): '+r.sourceURL.href]:[])]),'Verdict: '+verdict(r),r.unscorable?'No score assigned':'Heuristic score (not probability): '+score(r)+'/100','Evidence: '+evidence(r),...(hasIntelligenceMatch(r)?['Intelligence match: supplied list assertion; not independent proof of malware. Review provenance even when heuristic score is zero.']:[]),...scoreDetails(r).notes,...(r.contextNotes?.size?['Static analysis notes:',...r.contextNotes]:[]),...(r.partial.size?['Partially scanned:',...r.partial]:[]),...(intelDescription(r)?[intelDescription(r)]:[]),'Findings:',...([...r.findings.values()].map(x=>'+'+x.weight+' '+x.reason)),...(r.findings.size?[]:['No weighted findings']),iocText(r),...(r.executables?.length?['Executable metadata (not signature verification):',executableText(r)]:[]),...(r.android?.length?['Android package metadata:',androidText(r)]:[]),...(r.entries.length?['Container entries and streams:',...r.entries.map(x=>x.name+' | '+x.size+' bytes | '+x.status+entryEvidence(x))]:[]),'Static heuristics only; not a replacement for antivirus.'].join('\n');}
 let copyGeneration=0;
 function resetCopy(){copyGeneration++;$('copybox').hidden=true;$('manual').value='';}
 async function copyText(t){resetCopy();const generation=copyGeneration;try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(t);if(generation!==copyGeneration)return;$('status').textContent='Copied to clipboard.';}catch(e){if(generation!==copyGeneration)return;$('copybox').hidden=false;$('manual').value=t;$('manual').scrollIntoView({block:'center'});$('manual').focus();$('manual').select();}}
@@ -1559,7 +1584,7 @@ function refreshOverview(added=null){
 }
 // Shared summaries contain only fixed labels and derived numeric fields.
 function redactedRow(r){
- return {release:'V31.4 RC1',privacy:'Redacted',type:r.size===null?'URL':'File',
+ return {release:'V31.5 RC1',privacy:'Redacted',type:r.size===null?'URL':'File',
   score:r.unscorable?null:score(r),verdict:verdict(r),
   status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',
   limitCount:r.partial.size,coveragePercent:r.size>0&&Number.isFinite(r.inspectedBytes)?Math.floor(100*r.inspectedBytes/r.size):null};
@@ -1571,7 +1596,7 @@ function clearInputs(){ $('sourceurl').value='';$('urls').value='';takeFull();re
 function exportReport(kind){
  if(!session.length)return;
  const full=takeFull();resetCopy();
- const row=({r})=>!full?redactedRow(r):({release:'V31.4 RC1',name:r.name,size:r.size,type:r.type,containerFormat:r.containerFormat||null,hash:r.hash,score:r.unscorable?null:score(r),status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',limits:JSON.stringify([...r.partial]),publicFeed:r.feed||null,feedSummary:r.feed?feedText(r.feed):'N/A',hashStatus:r.intelHashStatus||'N/A',ruleCount:r.intelRuleCount??0,hashCount:r.intelHashCount??0,verdict:verdict(r),evidence:evidence(r),scoring:r.unscorable?null:scoreDetails(r),contextNotes:[...(r.contextNotes||[])],partial:[...r.partial],findings:[...r.findings.values()],iocs:Object.fromEntries(Object.entries(r.iocs).map(([k,v])=>[k,[...v]])),entryMatches:r.entries.filter(x=>x.identity).map(x=>x.identity),entries:r.entries,executables:r.executables||[],android:r.android||[],mode:r.mode,inspectedBytes:r.inspectedBytes,hashedBytes:r.hashedBytes,elapsedMs:r.elapsedMs,hashEngine:r.hashEngine,byteEngine:r.byteEngine,sourceURL:r.sourceURL?.href||null,intelligence:{hashCount:r.intelHashCount??0,ruleCount:r.intelRuleCount??0,entriesChecked:r.intelEntriesChecked??0,hashStatus:r.intelHashStatus??'Not applicable'}});
+ const row=({r})=>!full?redactedRow(r):({release:'V31.5 RC1',name:r.name,size:r.size,type:r.type,containerFormat:r.containerFormat||null,hash:r.hash,score:r.unscorable?null:score(r),status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',limits:JSON.stringify([...r.partial]),publicFeed:r.feed||null,feedSummary:r.feed?feedText(r.feed):'N/A',hashStatus:r.intelHashStatus||'N/A',ruleCount:r.intelRuleCount??0,hashCount:r.intelHashCount??0,verdict:verdict(r),evidence:evidence(r),scoring:r.unscorable?null:scoreDetails(r),contextNotes:[...(r.contextNotes||[])],partial:[...r.partial],findings:[...r.findings.values()],iocs:Object.fromEntries(Object.entries(r.iocs).map(([k,v])=>[k,[...v]])),entryMatches:r.entries.filter(x=>x.identity).map(x=>x.identity),entries:r.entries,executables:r.executables||[],android:r.android||[],mode:r.mode,inspectedBytes:r.inspectedBytes,hashedBytes:r.hashedBytes,elapsedMs:r.elapsedMs,hashEngine:r.hashEngine,byteEngine:r.byteEngine,sourceURL:r.sourceURL?.href||null,intelligence:{hashCount:r.intelHashCount??0,ruleCount:r.intelRuleCount??0,entriesChecked:r.intelEntriesChecked??0,hashStatus:r.intelHashStatus??'Not applicable'}});
  const csv=x=>{let t=String(x??'');if(/^[\s]*[=+@-]|^[\t\r\n]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
  const cols=!full?Object.keys(redactedRow(session[0].r)):['name','size','type','containerFormat','hash','score','verdict','evidence','mode','inspectedBytes','hashedBytes','elapsedMs','contextNotes','status','limits','feedSummary','hashStatus','hashCount','ruleCount','release','entryMatches'];
  const parts=[];
@@ -2188,6 +2213,37 @@ function setupV19(){
 }
 function addEntropyView(target,r){const sections=(r.executables||[]).flatMap(m=>m.sections.filter(s=>Number.isFinite(s.entropy)).map(s=>({name:m.format+' · '+s.name,value:s.entropy,bytes:s.sampleBytes}))).slice(0,96);if(!sections.length)return;target.append(el('h3','Sampled section entropy'),el('p','0–8 bits per byte. High entropy may also occur in legitimate compressed or encrypted data.','muted'));for(const s of sections){const row=el('div',undefined,'entropyrow'),meter=el('progress');meter.max=8;meter.value=s.value;meter.setAttribute('aria-label',s.name+' entropy');row.append(el('label',s.name+' — '+s.value+'/8 ('+s.bytes+' sampled bytes)'),meter);target.append(row);}}
 
+// Local viewport measurements only. Never read URL fields, reports or file data.
+function setupLayoutChecks(){
+ const nav=$('navigation'),root=document.documentElement;
+ const reserve=()=>{if(!nav.hidden)root.style.setProperty('--nav-space',Math.ceil(nav.getBoundingClientRect().height+20)+'px');};
+ reserve();
+ if(typeof ResizeObserver==='function')new ResizeObserver(reserve).observe(nav);
+ window.addEventListener('resize',reserve);
+ $('layoutcheck').addEventListener('click',()=>{
+  const output=$('layoutout'),probe=document.createElement('div');
+  try{
+   const width=root.clientWidth;
+   const modes=document.querySelector('#view-scan .modepicker').cloneNode(true);
+   const panel=document.querySelector('#view-scan .hero');
+   const pad=el=>{const css=getComputedStyle(el);return ['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth'].reduce((n,k)=>n+(parseFloat(css[k])||0),0);};
+   const available=width-pad(document.querySelector('main'))-pad(panel);
+   probe.setAttribute('aria-hidden','true');probe.inert=true;
+   probe.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;overflow:hidden;width:'+Math.max(1,available)+'px';
+   probe.append(modes);document.body.append(probe);
+   const controls=[...nav.querySelectorAll('button'),...modes.querySelectorAll('button')];
+   const checks=[
+    ['Settings fits the screen',width>0&&root.scrollWidth<=width+1],
+    ['Navigation and scan modes fit',nav.scrollWidth<=nav.clientWidth+1&&modes.scrollWidth<=modes.clientWidth+1&&controls.every(x=>x.scrollWidth<=x.clientWidth+1)],
+    ['Seven buttons at least 44 × 44 px',controls.length===7&&controls.every(x=>{const rect=x.getBoundingClientRect();return rect.width>=44&&rect.height>=44;})],
+    ['Space below content for navigation',parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom)>=nav.getBoundingClientRect().height]
+   ];
+   output.textContent=width+' × '+root.clientHeight+' CSS px\n'+checks.map(([name,ok])=>(ok?'PASS':'REVIEW')+' — '+name).join('\n');
+  }catch{output.textContent='Layout measurements unavailable in this browser.';}
+  finally{probe.remove();output.hidden=false}
+ });
+}
+
 function startup(){
  setupIntel();
  $('files').addEventListener('change',e=>{const fs=Array.from(e.target.files||[]);e.target.value='';runFiles(fs);});
@@ -2208,7 +2264,7 @@ function startup(){
  $('test').addEventListener('click',selfTest);$('benchmark').addEventListener('click',benchmark);for(const kind of ['json','csv','txt'])$('export'+kind).addEventListener('click',()=>{try{exportReport(kind);}catch(e){showError(e);}});$('scanmode').addEventListener('change',updateMode);updateMode();
  try{$('engine').textContent=prepareWorker()?'Background scanning available (local worker with fallback).':'Using cooperative local scanning.';}catch(e){$('engine').textContent='Using cooperative local scanning.';}
  try{setupProtect();}catch(e){statusLine('hashstatus','warn','Optional self-protect setup incomplete: '+e.message);}
- try{setupV19();}catch(e){showError(e);}
+ try{setupV19();setupLayoutChecks();}catch(e){showError(e);}
  $('nojs').hidden=true;
  restoreIntelDB();
 }
