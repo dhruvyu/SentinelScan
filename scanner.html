@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>SentinelScan V28 — local static file scanner · V31.7 compatibility patch</title>
+<title>SentinelScan V28 — local static file scanner · V31.8 compatibility patch</title>
 <style>
 :root{color-scheme:dark;--bg:#10141b;--panel:#1b2330;--line:#374354;--text:#edf2f8;--muted:#b4c0cf;--accent:#92c8ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:16px}h1{font-size:1.75rem;margin:8px 0}h2{font-size:1.2rem;margin:0 0 10px}h3{font-size:1rem;margin:16px 0 6px}p{margin:8px 0}.panel,article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;overflow-wrap:anywhere}.muted,small{color:var(--muted)}button,input,textarea{font:inherit;color:inherit}button,input[type=file],textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:9px;padding:10px;background:#111923}button{background:#253b55;color:var(--text);cursor:pointer;margin:6px 0}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input::file-selector-button{font:inherit;padding:9px;border:0;border-radius:6px;background:#365475;color:white;margin-right:8px}textarea{resize:vertical}label{display:block;margin:6px 0}.banner{background:#49292c;border:1px solid #ed9097;padding:12px;border-radius:9px;white-space:pre-wrap}.badge{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:4px 8px;font-weight:700;margin:3px 4px 3px 0}.low{color:#c1d0df}.medium{color:#ffd080}.high{color:#ffa0a0}.partial{color:#ffd080}progress{width:100%;height:12px;accent-color:var(--accent)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;margin:6px 0}ul{padding-left:22px}li{margin:5px 0}details{margin:12px 0}summary{cursor:pointer;padding:8px 0}#drop{border:2px dashed var(--line);padding:14px;border-radius:10px;margin-top:12px}#drop.over{border-color:var(--accent)}[hidden]{display:none!important}
@@ -991,6 +991,16 @@ async function oleStreams(r,file,signal,budget,where){
  }
  for(const name of modules.keys())if(!decodedModules.has(name))partial(r,'One or more VBA module sources were not decoded');
 }
+function entryFormat(type,bytes){
+ const hint=type==='Unknown binary'&&mediaHeader(bytes,bytes.length);
+ return hint?hint+' (header only)':type;
+}
+function zipSummary(r){
+ const files=(r.entries||[]).filter(x=>x.archive==='ZIP'&&x.status!=='Directory');
+ if(!files.length)return '';
+ const checked=files.filter(x=>x.status==='Inspected').length;
+ return 'ZIP content checks completed for '+checked+' of '+files.length+' listed files across all levels. '+(checked<files.length?(files.length-checked)+' skipped or incomplete. See container entries for details.':'');
+}
 async function inspectContainer(r,file,type,signal,budget,depth=0,where='file'){
  checkCancelled(signal);if(depth>2){partial(r,'Nested container depth limit reached');return;}
  if(type==='ZIP')return zip(r,file,signal,budget,depth,where);
@@ -1003,7 +1013,7 @@ async function inspectContainer(r,file,type,signal,budget,depth=0,where='file'){
   if(!claimBudget(r,budget,content.length))return;
   const name=file.name.replace(/\.gz$/i,'').replace(/\.tgz$/i,'.tar')||'gzip-content';
   const record={name:where+' / '+name,size:content.length,status:'GZIP decoded'};r.entries.push(record);
-  await inspectEntryHash(r,content,record,signal);const inner=inspectContent(r,content,name,record.name);
+  await inspectEntryHash(r,content,record,signal);const inner=inspectContent(r,content,name,record.name);record.format=entryFormat(inner,content);
   if(executableTypes.has(inner))await executableMetadata(r,new File([content],name),inner,signal,true,record.name);
   if(['ZIP','PDF','OLE compound file','GZIP'].includes(inner))await inspectContainer(r,new File([content],name),inner,signal,budget,depth+1,record.name);
  }
@@ -1074,7 +1084,7 @@ async function zip(r,file,signal,budget,depth,where){
  if(is64&&depth===0)r.containerFormat='ZIP64';
  if(count>1000)add(r,'zipcount',25,'Very large ZIP entry count: '+count);
  if(count>ZIP.entries||size>ZIP.directory||size>budget.metadata)partial(r,'ZIP directory inspection limit reached');
- const b=await read(file,start,Math.min(size,ZIP.directory,budget.metadata),signal),v=view(b);budget.metadata-=b.length;let p=0,parsed=0,declared=0,compressed=0;const paths=[];
+ const b=await read(file,start,Math.min(size,ZIP.directory,budget.metadata),signal),v=view(b);budget.metadata-=b.length;let p=0,parsed=0,declared=0,compressed=0;const paths=[],seenNames=new Set();
  for(let i=0;i<Math.min(count,ZIP.entries);i++){
  checkCancelled(signal);
  if(budget.entries--<=0){partial(r,'Shared container entry limit reached');break;}
@@ -1084,7 +1094,12 @@ async function zip(r,file,signal,budget,depth,where){
  const nb=b.subarray(p+46,p+46+nl),name=decoder.decode(nb),extra=p+46+nl;p=next;parsed++;paths.push(name.toLowerCase());
  if(apk){if(/^lib\/[^/]+\/[^/]+\.so$/i.test(name)&&apk.libraries.length<128)apk.libraries.push(name.slice(0,500));if(/^META-INF\/[^/]+\.(?:RSA|DSA|EC)$/i.test(name)&&apk.signing.length<80)apk.signing.push(name.slice(0,500)+' (v1 signature file; unverified)');}
  if([cs,us,off].includes(0xffffffff)||entryDisk===0xffff){try{[us,cs,off,entryDisk]=zip64Extra(b,extra,xl,us,cs,off,entryDisk);}catch(e){partial(r,'ZIP64 entry unavailable: '+e.message);continue;}}
- const record={name:(depth?where+' / '+name:name).slice(0,500),size:us,status:'Not inspected'};r.entries.push(record);
+ const record={name:(depth?where+' / '+name:name).slice(0,500),size:us,status:'Not inspected',archive:'ZIP'};r.entries.push(record);
+ if(seenNames.has(name)&&!name.endsWith('/')){
+  record.duplicate=true;
+  partial(r,'Repeated ZIP filename. Different readers may select different copies. See container entries.');
+ }
+ seenNames.add(name);
  const traversal=/(?:^|[\\/])\.\.(?:[\\/]|$)|^[\\/]|^[a-z]:/i.test(name);
  if(traversal){
    add(r,'zippath',35,'ZIP path traversal or absolute path: '+record.name);
@@ -1092,19 +1107,28 @@ async function zip(r,file,signal,budget,depth,where){
  }
  if(/(?:^|[\\/])vbaProject\.bin$/i.test(name))add(r,'macro',22,'Office VBA project in ZIP: '+record.name);
  names(r,name,'Unknown');
- if(entryDisk){partial(r,'Split ZIP entry not inspected');continue;}
+ if(entryDisk){record.status='Skipped — split archive';partial(r,'Split ZIP entry not inspected');continue;}
  declared+=us;compressed+=cs;
  if(us>=MiB&&us/Math.max(1,cs)>100)add(r,'zipratio',35,'Extreme ZIP compression ratio: '+record.name);
  if(flags&0x2041){add(r,'zipencrypted',15,'Encrypted ZIP entry: '+record.name);partial(r,'Encrypted ZIP entries were not decoded');record.status='Encrypted';continue;}
  if(name.endsWith('/')&&!us){record.status='Directory';continue;}
- if(us>ZIP.entry||cs>ZIP.entry||us>budget.expanded||budget.inspect<=0){partial(r,'ZIP entry content inspection limit reached');continue;}
- if(method!==0&&method!==8){partial(r,'Unsupported ZIP compression method: '+method);continue;}
+ if(us>ZIP.entry||cs>ZIP.entry||us>budget.expanded||budget.inspect<=0){record.status='Skipped — '+(us>ZIP.entry||cs>ZIP.entry?'entry exceeds 1 MiB':us>budget.expanded?'expansion limit':'content check limit');
+ partial(r,'ZIP entry content inspection limit reached');continue;}
+ if(method!==0&&method!==8){record.status='Skipped — unsupported compression method '+method;partial(r,'Unsupported ZIP compression method: '+method);continue;}
  if(!claimBudget(r,budget,us))continue;
  try{
  if(off>start-30)throw Error('Local header outside data region');
  const h=await read(file,off,30,signal),hv=view(h);if(h.length!==30||hv.getUint32(0,true)!==0x04034b50)throw Error('Invalid local header');
  const hn=hv.getUint16(26,true),hx=hv.getUint16(28,true),data=off+30+hn+hx;
  if(hv.getUint16(8,true)!==method||hv.getUint16(6,true)!==flags||hn!==nl||data>start||cs>start-data)throw Error('Local and central metadata disagree');
+ // Data descriptors can defer sizes and CRC. ZIP64 may use size placeholders.
+ if(!(flags&8)){
+  const localCompressed=hv.getUint32(18,true),localSize=hv.getUint32(22,true);
+  if(hv.getUint32(14,true)!==crc||(localCompressed!==0xffffffff&&localCompressed!==cs)||(localSize!==0xffffffff&&localSize!==us)){
+   record.headerConflict=true;
+   partial(r,'ZIP local and directory checksums or sizes disagree. Review flagged entries.');
+  }
+ }
  const localName=await read(file,off+30,hn,signal);if(localName.length!==nl||!localName.every((x,j)=>x===nb[j]))throw Error('Local entry name mismatch');
  const raw=await read(file,data,cs,signal);if(raw.length!==cs)throw Error('Short entry read');
  const content=method===0?raw:await boundedInflate(raw,us,'deflate-raw',signal,true);
@@ -1112,7 +1136,7 @@ async function zip(r,file,signal,budget,depth,where){
  record.status='Inspected';await inspectEntryHash(r,content,record,signal);
  if(apk&&name==='AndroidManifest.xml')androidManifest(r,apk,content);
  if(apk&&/^classes(?:[0-9]+)?\.dex$/.test(name))androidDex(r,apk,content,name);
- const entryType=inspectContent(r,content,name,'ZIP: '+record.name);
+ const entryType=inspectContent(r,content,name,'ZIP: '+record.name);record.format=entryFormat(entryType,content);
  if(executableTypes.has(entryType))await executableMetadata(r,new File([content],name),entryType,signal,true,record.name);
  if(traversal&&(executableTypes.has(entryType)||entryType==='Windows shortcut'))add(r,'zipexecpath',25,'Executable signature in a traversal entry: '+record.name);
  officeXML(r,content,name,'ZIP: '+record.name);
@@ -1572,10 +1596,13 @@ function feedText(f){
   (f.digest?' · '+f.source+' · generated '+f.generated+' · added '+f.added+' · already present '+f.duplicate+' · omitted '+f.omitted+' of '+f.total+' · digest '+f.digest+' · revision '+f.revision:'');
 }
 function entryEvidence(x){
+ return (x.format?' · '+x.format:'')+(x.duplicate?' · repeated name':'')+(x.headerConflict?' · conflicting header':'')+entryIdentity(x);
+}
+function entryIdentity(x){
  const m=x.identity;
  return m?' · #'+m.entry+' · '+m.source+' · '+m.label+' · SHA-256 '+m.sha256:'';
 }
-function report(r){return [r.name,'SentinelScan V31.7 RC1',...(r.feed?[feedText(r.feed)]:[]),'Type: '+r.type+(r.containerFormat?' ('+r.containerFormat+')':''),...(r.size===null?[]:['Size: '+r.size+' bytes','SHA-256: '+r.hash,...(r.inspectedBytes!==undefined?['Scan mode: '+r.mode,'Raw bytes inspected: '+r.inspectedBytes+' / '+r.size,'Bytes hashed: '+r.hashedBytes,'Scan duration: '+r.elapsedMs+' ms','Hash engine: '+r.hashEngine]:[]),...(r.sourceURL?['Original page URL (user supplied): '+r.sourceURL.href]:[])]),'Verdict: '+verdict(r),r.unscorable?'No score assigned':'Heuristic score (not probability): '+score(r)+'/100','Evidence: '+evidence(r),...(hasIntelligenceMatch(r)?['Intelligence match: supplied list assertion; not independent proof of malware. Review provenance even when heuristic score is zero.']:[]),...scoreDetails(r).notes,...(r.contextNotes?.size?['Static analysis notes:',...r.contextNotes]:[]),...(r.partial.size?['Partially scanned:',...r.partial]:[]),...(intelDescription(r)?[intelDescription(r)]:[]),'Findings:',...([...r.findings.values()].map(x=>'+'+x.weight+' '+x.reason)),...(r.findings.size?[]:['No weighted findings']),iocText(r),...(r.executables?.length?['Executable metadata (not signature verification):',executableText(r)]:[]),...(r.android?.length?['Android package metadata:',androidText(r)]:[]),...(r.entries.length?['Container entries and streams:',...r.entries.map(x=>x.name+' | '+x.size+' bytes | '+x.status+entryEvidence(x))]:[]),'Static heuristics only; not a replacement for antivirus.'].join('\n');}
+function report(r){return [r.name,'SentinelScan V31.8 RC1',...(r.feed?[feedText(r.feed)]:[]),'Type: '+r.type+(r.containerFormat?' ('+r.containerFormat+')':''),...(r.size===null?[]:['Size: '+r.size+' bytes','SHA-256: '+r.hash,...(r.inspectedBytes!==undefined?['Scan mode: '+r.mode,'Raw bytes inspected: '+r.inspectedBytes+' / '+r.size,'Bytes hashed: '+r.hashedBytes,'Scan duration: '+r.elapsedMs+' ms','Hash engine: '+r.hashEngine]:[]),...(r.sourceURL?['Original page URL (user supplied): '+r.sourceURL.href]:[])]),'Verdict: '+verdict(r),r.unscorable?'No score assigned':'Heuristic score (not probability): '+score(r)+'/100','Evidence: '+evidence(r),...(hasIntelligenceMatch(r)?['Intelligence match: supplied list assertion; not independent proof of malware. Review provenance even when heuristic score is zero.']:[]),...scoreDetails(r).notes,...(r.contextNotes?.size?['Static analysis notes:',...r.contextNotes]:[]),...(zipSummary(r)?[zipSummary(r)]:[]),...(r.partial.size?['Partially scanned:',...r.partial]:[]),...(intelDescription(r)?[intelDescription(r)]:[]),'Findings:',...([...r.findings.values()].map(x=>'+'+x.weight+' '+x.reason)),...(r.findings.size?[]:['No weighted findings']),iocText(r),...(r.executables?.length?['Executable metadata (not signature verification):',executableText(r)]:[]),...(r.android?.length?['Android package metadata:',androidText(r)]:[]),...(r.entries.length?['Container entries and streams:',...r.entries.map(x=>x.name+' | '+x.size+' bytes | '+x.status+entryEvidence(x))]:[]),'Static heuristics only; not a replacement for antivirus.'].join('\n');}
 let copyGeneration=0;
 function resetCopy(){copyGeneration++;$('copybox').hidden=true;$('manual').value='';}
 async function copyText(t){resetCopy();const generation=copyGeneration;try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(t);if(generation!==copyGeneration)return;$('status').textContent='Copied to clipboard.';}catch(e){if(generation!==copyGeneration)return;$('copybox').hidden=false;$('manual').value=t;$('manual').scrollIntoView({block:'center'});$('manual').focus();$('manual').select();}}
@@ -1660,7 +1687,7 @@ function refreshOverview(added=null){
 }
 // Shared summaries contain only fixed labels and derived numeric fields.
 function redactedRow(r){
- return {release:'V31.7 RC1',privacy:'Redacted',type:r.size===null?'URL':'File',
+ return {release:'V31.8 RC1',privacy:'Redacted',type:r.size===null?'URL':'File',
   score:r.unscorable?null:score(r),verdict:verdict(r),
   status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',
   limitCount:r.partial.size,coveragePercent:r.size>0&&Number.isFinite(r.inspectedBytes)?Math.floor(100*r.inspectedBytes/r.size):null};
@@ -1672,7 +1699,7 @@ function clearInputs(){ $('sourceurl').value='';$('urls').value='';takeFull();re
 function exportReport(kind){
  if(!session.length)return;
  const full=takeFull();resetCopy();
- const row=({r})=>!full?redactedRow(r):({release:'V31.7 RC1',name:r.name,size:r.size,type:r.type,containerFormat:r.containerFormat||null,hash:r.hash,score:r.unscorable?null:score(r),status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',limits:JSON.stringify([...r.partial]),publicFeed:r.feed||null,feedSummary:r.feed?feedText(r.feed):'N/A',hashStatus:r.intelHashStatus||'N/A',ruleCount:r.intelRuleCount??0,hashCount:r.intelHashCount??0,verdict:verdict(r),evidence:evidence(r),scoring:r.unscorable?null:scoreDetails(r),contextNotes:[...(r.contextNotes||[])],partial:[...r.partial],findings:[...r.findings.values()],iocs:Object.fromEntries(Object.entries(r.iocs).map(([k,v])=>[k,[...v]])),entryMatches:r.entries.filter(x=>x.identity).map(x=>x.identity),entries:r.entries,executables:r.executables||[],android:r.android||[],mode:r.mode,inspectedBytes:r.inspectedBytes,hashedBytes:r.hashedBytes,elapsedMs:r.elapsedMs,hashEngine:r.hashEngine,byteEngine:r.byteEngine,sourceURL:r.sourceURL?.href||null,intelligence:{hashCount:r.intelHashCount??0,ruleCount:r.intelRuleCount??0,entriesChecked:r.intelEntriesChecked??0,hashStatus:r.intelHashStatus??'Not applicable'}});
+ const row=({r})=>!full?redactedRow(r):({release:'V31.8 RC1',name:r.name,size:r.size,type:r.type,containerFormat:r.containerFormat||null,hash:r.hash,score:r.unscorable?null:score(r),status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',limits:JSON.stringify([...r.partial]),publicFeed:r.feed||null,feedSummary:r.feed?feedText(r.feed):'N/A',hashStatus:r.intelHashStatus||'N/A',ruleCount:r.intelRuleCount??0,hashCount:r.intelHashCount??0,verdict:verdict(r),evidence:evidence(r),scoring:r.unscorable?null:scoreDetails(r),contextNotes:[...(r.contextNotes||[])],partial:[...r.partial],findings:[...r.findings.values()],iocs:Object.fromEntries(Object.entries(r.iocs).map(([k,v])=>[k,[...v]])),entryMatches:r.entries.filter(x=>x.identity).map(x=>x.identity),entries:r.entries,zipSummary:zipSummary(r),executables:r.executables||[],android:r.android||[],mode:r.mode,inspectedBytes:r.inspectedBytes,hashedBytes:r.hashedBytes,elapsedMs:r.elapsedMs,hashEngine:r.hashEngine,byteEngine:r.byteEngine,sourceURL:r.sourceURL?.href||null,intelligence:{hashCount:r.intelHashCount??0,ruleCount:r.intelRuleCount??0,entriesChecked:r.intelEntriesChecked??0,hashStatus:r.intelHashStatus??'Not applicable'}});
  const csv=x=>{let t=String(x??'');if(/^[\s]*[=+@-]|^[\t\r\n]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
  const cols=!full?Object.keys(redactedRow(session[0].r)):['name','size','type','containerFormat','hash','score','verdict','evidence','mode','inspectedBytes','hashedBytes','elapsedMs','contextNotes','status','limits','feedSummary','hashStatus','hashCount','ruleCount','release','entryMatches'];
  const parts=[];
@@ -1690,6 +1717,8 @@ function render(r){takeFull();
  if(hasIntelligenceMatch(r))card.append(el('p','Intelligence match: exact identity match to a supplied indicator, not proof of malware. Review the list source even when the heuristic score is zero.','muted'));
  card.append(el('p','Evidence: '+evidence(r)+(r.contextNotes?.size?' · Static analysis notes below':''),'muted'));
  if(r.size!==null)card.append(el('p','Structural inspection: '+(r.partial.size?'limits reported below':'supported checks completed; not exhaustive')+' · '+r.entries.length+' container records','muted'));
+ if(r.size!==null&&r.partial.size)card.append(el('p','Inspection incomplete. Even 100% raw byte coverage can leave embedded content unchecked. Review inspection limits below.'));
+ const summary=zipSummary(r);if(summary)card.append(el('p',summary));
  for(const note of scoreDetails(r).notes)card.append(el('p',note,'muted'));
  if(r.contextNotes?.size){card.append(el('h3','Static analysis notes'));const notes=el('ul');for(const note of r.contextNotes)notes.append(el('li',note));card.append(notes);}
  card.append(el('p','Type: '+r.type+(r.containerFormat?' ('+r.containerFormat+')':'')));
