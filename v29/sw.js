@@ -1,6 +1,6 @@
 'use strict';
-const assets={"app.js":"9e0f2342bf6cce34202a1a0cc2923b90748888db5c860bccf910caa894800e7d","icon-192.png":"c0a519a35c87b7f15037ff0e55e85637f8b2e7cdf56811b663e884590b632912","icon-512.png":"d378d703a685892394cef742963acbb3301d02bd3c77497105af4e364c8e457f","index.html":"db020fc7638ee17d044dadd21ac733f0b60a76e18f0efcb46065a0fa9c842c08","intelligence.html":"88d10e8ec719114fac1318587c317f05a336cc139e2580bb577cd645a4167578","manifest.webmanifest":"04b97f724512698f2077a8bfd2423365f7f9aa53ee3f5d42e672ce13f79d1391","reputation.html":"009b00492983e24fec4d9c199390d935b43d2d358ab0a7cd15c2d0ff97fb11eb","scanner.html":"97bc341e3129564cfde34d914e41374ab96489e256d6ded180fa9add3ef7c414"};
-const CACHE='sentinelscan-v29-shell-e7c343d3b9162062e772f4ba';
+const assets={"app.js":"9e0f2342bf6cce34202a1a0cc2923b90748888db5c860bccf910caa894800e7d","icon-192.png":"c0a519a35c87b7f15037ff0e55e85637f8b2e7cdf56811b663e884590b632912","icon-512.png":"d378d703a685892394cef742963acbb3301d02bd3c77497105af4e364c8e457f","index.html":"147698e8b4888f7c5d5b1909277d861b3a89dd54ab3f6e7c35b4ca7662a0a39f","intelligence.html":"c502c42f8b252fa68b34590bc3f7fb963ede4adf4e2c8b59e73b30a972797e10","manifest.webmanifest":"04b97f724512698f2077a8bfd2423365f7f9aa53ee3f5d42e672ce13f79d1391","reputation.html":"f2f2a232122450a2a0dd0616c4899526fc0e14f2da5ff07b7824fb12fe1f3319","scanner.html":"35b0a0ce493c91f83c2c0f56cf4ae3dc633d0f2bd962897c29da1b0762a148c8"};
+const CACHE='sentinelscan-v29-shell-4ab702f1f9a846bd0d3bcab8';
 const PREFIX='sentinelscan-v29-shell-';
 const scope=new URL(self.registration.scope);
 const urls=new Map(Object.entries(assets).map(([name,digest])=>[new URL(name,scope).href,{digest,name}]));

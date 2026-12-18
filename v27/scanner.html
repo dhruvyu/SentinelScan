@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>SentinelScan V27 RC1 — local static file scanner · V31.9 compatibility patch</title>
+<title>SentinelScan V27 RC1 — local static file scanner · V32.0 compatibility patch</title>
 <style>
 :root{color-scheme:dark;--bg:#10141b;--panel:#1b2330;--line:#374354;--text:#edf2f8;--muted:#b4c0cf;--accent:#92c8ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:16px}h1{font-size:1.75rem;margin:8px 0}h2{font-size:1.2rem;margin:0 0 10px}h3{font-size:1rem;margin:16px 0 6px}p{margin:8px 0}.panel,article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;overflow-wrap:anywhere}.muted,small{color:var(--muted)}button,input,textarea{font:inherit;color:inherit}button,input[type=file],textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:9px;padding:10px;background:#111923}button{background:#253b55;color:var(--text);cursor:pointer;margin:6px 0}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input::file-selector-button{font:inherit;padding:9px;border:0;border-radius:6px;background:#365475;color:white;margin-right:8px}textarea{resize:vertical}label{display:block;margin:6px 0}.banner{background:#49292c;border:1px solid #ed9097;padding:12px;border-radius:9px;white-space:pre-wrap}.badge{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:4px 8px;font-weight:700;margin:3px 4px 3px 0}.low{color:#c1d0df}.medium{color:#ffd080}.high{color:#ffa0a0}.partial{color:#ffd080}progress{width:100%;height:12px;accent-color:var(--accent)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;margin:6px 0}ul{padding-left:22px}li{margin:5px 0}details{margin:12px 0}summary{cursor:pointer;padding:8px 0}#drop{border:2px dashed var(--line);padding:14px;border-radius:10px;margin-top:12px}#drop.over{border-color:var(--accent)}[hidden]{display:none!important}
@@ -38,20 +38,108 @@ button:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-v
 @media(max-width:23em){.two{grid-template-columns:1fr}.brandmark{width:42px;height:42px}.masthead{gap:9px}}
 @media(max-height:27em){#navigation button span{display:none}#navigation button{min-height:48px}}
 @media(max-width:19em){#navigation{grid-template-columns:repeat(2,minmax(0,1fr))}#navigation button span{display:none}}
+/* V32 dashboard */
+:root{--bg:#09121c;--panel:#101e2c;--nav:#0d1a26;--field:#0a1622;--soft:#1a3041;--line:#2c4354;--accent:#68dfce;--primary:#146b64;--muted:#abc1cf;--text:#f1f7fb}
+:root[data-theme=light]{--bg:#eff5f6;--field:#f3f8f8;--nav:#fff;--panel:#fff;--accent:#06685f;--soft:#e2f2ef;--line:#c8dadc;--primary:#116960;--text:#112d38;--muted:#45606b}
+[hidden]{display:none!important}
+main{max-width:1060px;padding-top:12px}
+.masthead{gap:10px;flex-wrap:wrap}
+.masthead h1{font-size:1.38rem}
+.masthead .brandmark{width:42px;height:42px;border-radius:13px}
+.masthead .privacyline{margin:0 0 0 auto;font-size:.78rem}
+.statusbar{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--muted);padding:0}
+#status{margin:8px 0}
+.panel,article{border-radius:16px;margin:0 0 14px}
+.view,.view>*,#view-scan>*,.reporttools>*,.tiles>*{min-width:0}
+#view-urls,#view-settings{max-width:820px;margin:auto}
+#view-scan{display:grid;align-items:start;gap:14px}
+#view-scan .panel{margin:0}
+.hero{border-top:1px solid var(--line)}
+.hero h2{font-size:clamp(1.5rem,3vw,2.05rem);letter-spacing:-.035em;max-width:none}
+.modepicker button{background:var(--field)!important}
+.modepicker button[aria-pressed=true]{background:var(--soft)!important}
+.modepicker button[aria-pressed=true] small{color:var(--text)}
+.pickarea{border:1px dashed var(--accent);padding:16px;text-align:center}
+.pickarea svg{display:block;margin:0 auto 8px;color:var(--accent)}
+#files{max-width:100%;background:var(--field)!important;font-size:.9rem;border:0!important;padding:5px}
+#files::file-selector-button{padding:13px 15px;font-weight:700}
+#drop{border:0;padding:9px;margin:0;font-size:.85rem}
+#drop.over{outline:2px solid var(--accent)}
+#modeinfo,.pickarea p,#engine,.guide,.reportnote,#reportretention{font-size:.875rem;line-height:1.45}
+#modeinfo{min-height:0}
+#sessionpanel h2{margin:4px 0 14px;font-size:1.45rem;letter-spacing:-.025em}
+.tiles{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tiles button{display:grid;align-content:start;justify-items:start;gap:5px;background:var(--field)!important;padding:12px 9px;margin:0;text-align:left;font-size:.8rem;font-weight:550;overflow-wrap:anywhere}
+.tiles strong{font-size:1.6rem;line-height:1.2;font-variant-numeric:tabular-nums}
+#dashalerts{color:var(--danger)}#dashlimited{color:var(--warning)}#dashrejected{color:var(--muted)}
+#sessionpanel .muted{font-size:.84rem}
+#historyjump,#viewreports{display:flex;justify-content:space-between;align-items:center;margin:12px 0 0;padding-inline:14px}
+#historyjump{background:transparent!important;margin-top:7px}
+#historyjump:after,#viewreports:after{content:'→';font-size:1.15rem}
+#historypanel summary,#exportpanel summary{font-weight:650;padding-block:10px}
+#historypanel{padding-block:5px}
+#historylist{max-height:55vh;overflow:auto}
+.reporttools{display:grid;gap:10px;margin:12px 0}
+.reporttools input,.reporttools select,#reportjump{font:inherit;width:100%;min-width:0;min-height:48px;padding:9px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:11px}
+.reporttools label{margin:0;font-size:.88rem;color:var(--muted)}
+.reporttools label>*{display:block;margin-top:4px;font-size:1rem}
+#summarybar div{padding:10px}#summarybar strong{font-size:1.45rem}
+#matches{font-size:.9rem;color:var(--accent)}
+#overview{scroll-margin-top:10px}
+#exportpanel{border-top:1px solid var(--line);margin-top:14px}
+#results article{scroll-margin-top:10px}
+#results h2{font-size:1.18rem;line-height:1.3}
+#results article:focus,#overview:focus{outline:2px solid var(--accent)}
+.reasonbox{margin:14px 0;padding:13px;background:var(--field);border-radius:11px}
+.reasonbox h3{margin:0;font-size:.94rem}
+.reasonbox p{font-size:.93rem;margin:5px 0}
+.reasonbox small{display:block;line-height:1.45}
+#navigation button span svg{display:block;margin:auto}
+#navigation button[aria-current=page]{border-radius:12px}
+.guide{margin:16px 0 0;color:var(--muted)}
+@media(min-width:37em){.reporttools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:58em){
+ #view-scan{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:18px}
+ #view-scan .hero{grid-row:1/3}
+ #sessionpanel{grid-area:1/2}
+ #activitypanel{grid-area:2/2;align-self:start}
+ #summarybar{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:32em){
+ .masthead .privacyline{margin:0;width:100%}
+ .panel,article{padding:14px}
+ .pickarea{padding:10px}
+ .tiles button{padding:10px 5px}
+ #summarybar{gap:6px}
+ #summarybar div{padding:8px}
+ #view-scan:has(#progress:not([hidden])) #activitypanel{order:-1}
+}
+@media(max-width:20em){.tiles{grid-template-columns:1fr}.tiles button{display:flex;align-items:center;gap:10px}}
+#reportjump{display:block;max-width:100%}
+#results article .two button,.reporttools button{min-width:0;overflow-wrap:anywhere}
+#historypanel summary,#exportpanel summary{cursor:pointer}
+#historypanel summary:focus{outline:2px solid var(--accent)}
+.dashboardhelp{font-size:.85rem;color:var(--muted);margin:14px 0}
+.dashboardhelp summary{min-height:44px;padding-block:10px}
+@media(max-width:57.99em){
+ #view-scan #sessionpanel{order:1}
+ #view-scan #activitypanel{order:2}
+ #view-scan:has(#progress:not([hidden])) #activitypanel{order:-1}
+}
 </style>
 </head>
 <body>
 <main>
-<header class="masthead"><div class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3 28 8v8c0 7-5 11-12 14C9 27 4 23 4 16V8z"/><path d="m10 16 4 4 8-9"/></svg></div><div><h1>SentinelScan <small>V27 RC1</small></h1><p class="muted">Private file security</p></div></header><p class="privacyline"><span aria-hidden="true">●</span> Local analysis · No uploads</p><p class="muted">Local-first scanning. Optional public hash intelligence uses a separate updater. Static checks cannot certify a file as safe. Close older SentinelScan tabs before managing saved history.</p>
+<header class="masthead"><div class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3 28 8v8c0 7-5 11-12 14C9 27 4 23 4 16V8z"/><path d="m10 16 4 4 8-9"/></svg></div><div><h1>SentinelScan <small>V27 RC1</small></h1></div><p class="privacyline">● Local analysis · No uploads</p></header>
 <div id="nojs" class="banner">JavaScript is not running. Open this HTML file in a browser that permits JavaScript. A file preview or blocked scripts may prevent scanning.</div>
 <div id="error" class="banner" role="alert" hidden></div>
-<div class="statusbar"><p id="status" role="status" aria-live="polite">Ready.</p></div><div class="view" id="view-scan"><section class="panel hero"><span class="eyebrow">PRIVATE FILE ANALYSIS</span><h2>Check a file before opening it.</h2><p class="muted">Choose a file to start. Everything is inspected on this device.</p>
+<div class="statusbar"><p id="status" role="status" aria-live="polite">Ready.</p></div><div class="view" id="view-scan"><section class="panel hero"><span class="eyebrow">FILE SCANNER</span><h2>Scan your files</h2><p class="muted">Choose a mode, then select files to scan on this device.</p>
 <div class="modepicker" aria-label="Scan mode shortcuts"><button type="button" data-mode="quick"><strong>Quick</strong><small>Fast samples</small></button><button type="button" data-mode="balanced"><strong>Balanced</strong><small>Recommended</small></button><button type="button" data-mode="deep"><strong>Deep</strong><small>All raw bytes</small></button></div>
 <p id="modeinfo" class="muted" aria-live="polite">Balanced reads the full file for hashing and inspects up to 16 MiB of raw content.</p>
-<div class="pickarea"><label for="files">Choose one or more files</label>
+<div class="pickarea"><svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 11V5h7m10 0h7v6M4 21v6h7m10 0h7v-6M12 10h6l3 3v9h-9zm6 0v4h3M7 17h18"/></svg><label for="files">Choose one or more files</label>
 <input id="files" type="file" multiple>
 <div id="drop">Or drop files here on a desktop.</div>
-<p class="muted">The latest 100 reports are kept. To keep every report, export and clear between batches of 100 files or fewer.</p>
+<p class="muted">Only the latest 100 reports stay in this session. Export before scanning more.</p>
 
 </div><details class="advanced"><summary>Advanced scan options</summary><label for="scanmode">Scan mode</label>
 <select id="scanmode"><option value="quick">Quick — distributed samples</option><option value="balanced" selected>Balanced — distributed samples + full hash</option><option value="deep">Deep — all raw bytes + full hash</option></select>
@@ -61,27 +149,41 @@ button:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-v
 <p class="muted">Used only for offline domain comparisons. When the original URL is unknown, absolute destinations may be external; this is not proof of a transfer. For a normal login form with an absolute action, supply its original page URL to distinguish same-domain submissions. Leave blank for unrelated files.</p>
 <label><input type="checkbox" id="lowmemory"> Low-memory streaming (smaller initial read and raw chunks; container limits unchanged)</label>
 <div id="folderwrap" hidden><label for="folderfiles">Scan a folder (supported browsers)</label><input id="folderfiles" type="file" webkitdirectory multiple><p class="muted">Only files you choose are accessible. Folder selection may not work on all phones.</p></div></details></section>
-<section class="panel"><h2>Scan activity</h2><progress aria-label="Current file byte progress" id="progress" value="0" max="1" hidden></progress>
+<section class="panel" id="activitypanel"><h2>Scan activity</h2><progress aria-label="Current file byte progress" id="progress" value="0" max="1" hidden></progress>
 <div id="scanmetrics" hidden>
 <p id="scanbytes">Processed: 0 bytes</p><p id="scanrate">Throughput: —</p><p id="scaneta">Estimated remaining: —</p><p id="scancoverage">Raw coverage: 0%</p><progress id="coverage" max="1" value="0" aria-label="Raw content coverage"></progress>
 </div>
 <div class="two"><button id="pause" type="button" disabled>Pause scan</button>
 <button id="cancel" type="button" disabled>Cancel scan</button>
-</div><button type="button" id="viewreports">View results</button><p id="engine" class="muted">Checking browser capabilities…</p>
+</div><p id="engine" class="muted">Checking browser capabilities…</p>
 <details><summary>How coverage works</summary><p class="muted">Quick inspects up to 4 MiB without hashing by default (unless a hash database is loaded). Balanced inspects up to 16 MiB and hashes the full file. Deep inspects all raw bytes and hashes the full file using bounded chunks. Archive and document parsing limits still apply: ZIP64, nested ZIP, PDF streams and OLE/Office inspection share a bounded expansion budget (8 MiB). Cancellation preserves completed results. Up to 200 distinct embedded HTTP(S) URLs are checked per file. Findings are static indicators, not verified behavior. Archive entry lists are rendered only when opened.</p>
-</details></section></div><div class="view" id="view-urls"><section class="panel">
+</details></section>
+<section class="panel" id="sessionpanel" aria-label="Session overview">
+<span class="eyebrow">THIS SESSION</span>
+<h2>Reports <span id="dashall">0</span></h2>
+<div class="tiles">
+<button id="alertslink" type="button"><strong id="dashalerts">0</strong>Alerts</button>
+<button id="limitedlink" type="button"><strong id="dashlimited">0</strong>Partial</button>
+<button id="rejectedlink" type="button"><strong id="dashrejected">0</strong>Unscored</button>
+</div>
+<p class="muted">Alerts include suspicious and likely malicious results. A partial scan can also raise an alert.</p>
+<button type="button" id="viewreports">View all reports</button>
+<button type="button" id="historyjump">Saved history</button>
+</section></div><div class="view" id="view-urls"><section class="panel">
 <h2>URL checker</h2>
 <label for="urls">Paste one HTTP(S) URL per line (up to 100 nonblank lines)</label>
 <textarea autocomplete="off" id="urls" autocapitalize="off" autocorrect="off" rows="4" spellcheck="false" placeholder="https://example.com"></textarea>
 <button type="button" id="clearurls">Clear URL list</button><button id="check" type="button">Check URLs locally</button>
 <p class="muted">Uses a limited domain suffix and brand list; spelling similarities are not proof of phishing.</p>
 </section>
-</div><div class="view" id="view-reports"><section class="panel" id="overview">
+</div><div class="view" id="view-reports"><details class="panel" id="historypanel"><summary>Local scan history</summary><label><input id="historyopt" type="checkbox"> Save result summaries on this browser</label><p class="muted">Off by default. New summaries save only File or URL, time, verdict, score and coverage. Up to 100 records are shared across versions using this storage key on the same browser origin. Older versions can still save names and URLs. Close them before removing old labels. Erasing or turning history off deletes all shared records. Storage and Web Locks are required.</p><button type="button" id="historyredact" disabled>Remove old names and URLs</button><p id="historystatus"  role="status">History is off.</p><div class="reporttools"><label>Summary type<select id="historytype"><option value="all">All summaries</option><option value="File">Files</option><option value="URL">URLs</option><option value="older">Earlier labels</option></select></label><label>Sort by<select id="historyorder"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="score">Highest score</option></select></label></div><p class="muted" id="historycount"></p><div id="historylist"></div><button id="historyclear" type="button">Erase history</button></details><section class="panel" id="overview">
 <span class="eyebrow">CURRENT SESSION</span><h2>Scan reports</h2><div id="summarybar">
 <div><strong id="countall">0</strong>Results</div><div><strong id="counthigh">0</strong>Likely malicious</div><div><strong id="countwarn">0</strong>Other indicators</div><div><strong id="countpartial">0</strong>Partially scanned</div>
 <div><strong id="countscored">0</strong>URLs scored</div><div><strong id="countunscored">0</strong>URLs not scored</div>
-</div><label for="filter">Show results</label><select id="filter"><option value="all">All results</option><option value="alert">Suspicious or higher</option><option value="risk">With indicators</option><option value="high">Likely malicious</option><option value="partial">Partially scanned</option><option value="unscored">URLs not scored</option></select>
-<p class="muted">Suspicious or higher shows the Suspicious and Likely malicious verdicts. Choose With indicators to include lower scores, test markers and intelligence matches.</p>
+</div><div class="reporttools"><label>Search reports<input type="search" id="reportsearch" maxlength="256" placeholder="Name, URL or SHA-256" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>Show results<select id="filter"><option value="all">All results</option><option value="alert">Suspicious or higher</option><option value="risk">With indicators</option><option value="high">Likely malicious</option><option value="partial">Partially scanned</option><option value="unscored">URLs not scored</option></select></label></div>
+<div class="reporttools"><label>Jump to report<select id="reportjump" disabled><option value="">Choose a visible report</option></select></label><button type="button" id="resetview" disabled>Reset filters</button></div>
+<p id="matches" role="status">0 of 0 reports shown</p>
+<details id="exportpanel"><summary>Filter guide, export and clear</summary><p class="muted">Suspicious or higher shows the Suspicious and Likely malicious verdicts. Choose With indicators to include lower scores, test markers and intelligence matches.</p>
 <p class="muted" id="reportretention" role="status">This session keeps up to 100 reports. Export reports you want to keep.</p>
 <p class="muted">Report copies and exports default to a redacted summary. Names, links, hashes, paths, findings and metadata are omitted. On-screen details, individual hash, IoC and metadata copies and database backups remain sensitive.</p>
 <label><input type="checkbox" id="fullreport" autocomplete="off"> Include sensitive details in the next report copy or export</label>
@@ -89,11 +191,11 @@ button:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-v
 <div class="two"><button id="copyall" type="button" disabled>Copy all</button>
 <button id="exportjson" type="button" disabled>Export JSON</button>
 <button id="exportcsv" type="button" disabled>Export CSV</button>
-<button id="exporttxt" type="button" disabled>Export TXT</button></div><button id="clear" type="button">Clear results</button>
+<button id="exporttxt" type="button" disabled>Export TXT</button></div><button id="clear" type="button">Clear results</button></details>
 
 </section>
 <p id="emptyresults" class="empty">No matching results yet. Scan a file or check a URL to get started.</p><section id="results" aria-label="Scan results"></section>
-<details class="panel" id="historypanel"><summary>Local scan history</summary><label><input id="historyopt" type="checkbox"> Save result summaries on this browser</label><p class="muted">Off by default. New summaries save only File or URL, time, verdict, score and coverage. Up to 100 records are shared across versions using this storage key on the same browser origin. Older versions can still save names and URLs. Close them before removing old labels. Erasing or turning history off deletes all shared records. Storage and Web Locks are required.</p><button type="button" id="historyredact" disabled>Remove old names and URLs</button><p id="historystatus"  role="status">History is off.</p><div id="historylist"></div><button id="historyclear" type="button">Erase history</button></details></div><div class="view" id="view-settings"><section class="panel"><span class="eyebrow">PREFERENCES</span><h2>Settings</h2><label for="themechoice">Appearance</label><select id="themechoice"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select><p class="muted" id="prefstatus">Preferences are local to this browser.</p></section><details class="panel" id="intelpanel">
+</div><div class="view" id="view-settings"><section class="panel"><span class="eyebrow">PREFERENCES</span><h2>Settings</h2><label for="themechoice">Appearance</label><select id="themechoice"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select><p class="muted" id="prefstatus">Preferences are local to this browser.</p></section><details class="panel" id="intelpanel">
 <summary>Offline threat intelligence &amp; custom signatures</summary>
 <p class="muted">Import only trusted lists. A match reflects your imported data, not independent verification. Nothing is downloaded or uploaded. Hash lists are stored in this browser when storage is available. Custom literal rules remain session-only. Stored lists are not independently verified or automatically updated.</p>
 <h3>Public intelligence cache</h3>
@@ -162,8 +264,8 @@ button:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-v
 <h2>Copy manually</h2><p>Clipboard access is unavailable. Select and copy the report below.</p>
 <textarea id="manual" readonly rows="8"></textarea>
 </section>
-<p class="muted">Reference observations are retained; source-code context is approximate. Static heuristics cannot prove a file is harmless and do not replace real antivirus. Scores are heuristic, not probabilities. Evidence strength describes the kind of findings, not the probability of malware. Related findings may share a score cap. Some indicators also occur in legitimate files.</p>
-<nav id="navigation" aria-label="Main navigation" hidden><button type="button" data-view="scan" aria-current="page"><span aria-hidden="true">⌗</span>Scan</button><button type="button" data-view="urls"><span aria-hidden="true">↗</span>URLs</button><button type="button" data-view="reports"><span aria-hidden="true">▤</span>Reports</button><button type="button" data-view="settings"><span aria-hidden="true">⚙</span>Settings</button></nav></main>
+<details class="dashboardhelp"><summary>How to read a score</summary><p>Scores reflect static indicators. Related findings may share a point limit. Legitimate files can contain the same indicators. Use the evidence and inspection limits to decide what to check next.</p></details>
+<p class="guide">Static checks cannot certify safety. Optional public hash intelligence uses a separate updater. Close older tabs before managing saved history.</p><nav id="navigation" aria-label="Main navigation" hidden><button type="button" data-view="scan" aria-current="page"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M3 12h18"/></svg></span>Scan</button><button type="button" data-view="urls"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg></span>URLs</button><button type="button" data-view="reports"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h4"/></svg></span>Reports</button><button type="button" data-view="settings"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z"/></svg></span>Settings</button></nav></main>
 <script id="scanner-code">
 'use strict';
 try {
@@ -1617,7 +1719,7 @@ function entryIdentity(x){
  const m=x.identity;
  return m?' · #'+m.entry+' · '+m.source+' · '+m.label+' · SHA-256 '+m.sha256:'';
 }
-function report(r){return [r.name,'SentinelScan V31.9 RC1',...(r.feed?[feedText(r.feed)]:[]),'Type: '+r.type+(r.containerFormat?' ('+r.containerFormat+')':''),...(r.size===null?[]:['Size: '+r.size+' bytes','SHA-256: '+r.hash,...(r.inspectedBytes!==undefined?['Scan mode: '+r.mode,'Raw bytes inspected: '+r.inspectedBytes+' / '+r.size,'Bytes hashed: '+r.hashedBytes,'Scan duration: '+r.elapsedMs+' ms','Hash engine: '+r.hashEngine]:[]),...(r.sourceURL?['Original page URL (user supplied): '+r.sourceURL.href]:[])]),'Verdict: '+verdict(r),r.unscorable?'No score assigned':'Heuristic score (not probability): '+score(r)+'/100','Evidence: '+evidence(r),...(hasIntelligenceMatch(r)?['Intelligence match: supplied list assertion; not independent proof of malware. Review provenance even when heuristic score is zero.']:[]),...scoreDetails(r).notes,...(r.contextNotes?.size?['Static analysis notes:',...r.contextNotes]:[]),...(zipSummary(r)?[zipSummary(r)]:[]),...(r.partial.size?['Partially scanned:',...r.partial]:[]),...(intelDescription(r)?[intelDescription(r)]:[]),'Findings:',...([...r.findings.values()].map(x=>'+'+x.weight+' '+x.reason)),...(r.findings.size?[]:['No weighted findings']),iocText(r),...(r.executables?.length?['Executable metadata (not signature verification):',executableText(r)]:[]),...(r.android?.length?['Android package metadata:',androidText(r)]:[]),...(r.entries.length?['Container entries and streams:',...r.entries.map(x=>x.name+' | '+x.size+' bytes | '+x.status+entryEvidence(x))]:[]),'Static heuristics only; not a replacement for antivirus.'].join('\n');}
+function report(r){return [r.name,'SentinelScan V32.0 RC1',...(r.feed?[feedText(r.feed)]:[]),'Type: '+r.type+(r.containerFormat?' ('+r.containerFormat+')':''),...(r.size===null?[]:['Size: '+r.size+' bytes','SHA-256: '+r.hash,...(r.inspectedBytes!==undefined?['Scan mode: '+r.mode,'Raw bytes inspected: '+r.inspectedBytes+' / '+r.size,'Bytes hashed: '+r.hashedBytes,'Scan duration: '+r.elapsedMs+' ms','Hash engine: '+r.hashEngine]:[]),...(r.sourceURL?['Original page URL (user supplied): '+r.sourceURL.href]:[])]),'Verdict: '+verdict(r),r.unscorable?'No score assigned':'Heuristic score (not probability): '+score(r)+'/100','Evidence: '+evidence(r),...(hasIntelligenceMatch(r)?['Intelligence match: supplied list assertion; not independent proof of malware. Review provenance even when heuristic score is zero.']:[]),...scoreDetails(r).notes,...(r.contextNotes?.size?['Static analysis notes:',...r.contextNotes]:[]),...(zipSummary(r)?[zipSummary(r)]:[]),...(r.partial.size?['Partially scanned:',...r.partial]:[]),...(intelDescription(r)?[intelDescription(r)]:[]),'Findings:',...([...r.findings.values()].map(x=>'+'+x.weight+' '+x.reason)),...(r.findings.size?[]:['No weighted findings']),iocText(r),...(r.executables?.length?['Executable metadata (not signature verification):',executableText(r)]:[]),...(r.android?.length?['Android package metadata:',androidText(r)]:[]),...(r.entries.length?['Container entries and streams:',...r.entries.map(x=>x.name+' | '+x.size+' bytes | '+x.status+entryEvidence(x))]:[]),'Static heuristics only; not a replacement for antivirus.'].join('\n');}
 let copyGeneration=0;
 function resetCopy(){copyGeneration++;$('copybox').hidden=true;$('manual').value='';}
 async function copyText(t){resetCopy();const generation=copyGeneration;try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(t);if(generation!==copyGeneration)return;$('status').textContent='Copied to clipboard.';}catch(e){if(generation!==copyGeneration)return;$('copybox').hidden=false;$('manual').value=t;$('manual').scrollIntoView({block:'center'});$('manual').focus();$('manual').select();}}
@@ -1642,7 +1744,7 @@ function checkURLBatch(text){
  const filter=$('filter').value;
  $('status').textContent='Batch '+urlBatch+' · '+scored+' scored · '+rejected+' not scored.'+
   (firstSkipped?' Limit reached. Check line '+firstSkipped+' onward separately.':'')+
-  (filter&&filter!=='all'?' A report filter is active.':'');
+  ((filter&&filter!=='all')||$('reportsearch').value?' A report filter is active.':'');
  if(currentView==='urls')showView('reports');
 }
 // Fixed checks use default rules and never call render() or history APIs.
@@ -1680,7 +1782,83 @@ async function accuracyCheck(){
  finally{setBusy(false);}
 }
 
+// Report shortcuts work only with retained results. No additional storage.
+function guideFor(r){
+ const v=verdict(r),url=r.size===null;
+ if(r.unscorable)return 'This address could not be checked. Review the input and try a complete HTTP or HTTPS address.';
+ if(v==='Antivirus test signature')return 'This file matches the standard antivirus test file. Its score reflects that specific test.';
+ if(v==='Unverified antivirus test marker')return 'The scanner found a test string. Check the other findings before deciding whether to trust the file.';
+ if(v==='Likely malicious'||v==='Suspicious')return url?'Avoid visiting this link. Reach the service through a trusted bookmark and verify the sender.':'Keep this file closed. Verify its source and check it with an up-to-date antivirus before opening it.';
+ if(hasIntelligenceMatch(r))return 'A file hash matches a supplied list. Review the list source and confirm the match before opening the file.';
+ if(r.partial.size)return 'Some content went unchecked. Review inspection limits before relying on this result.';
+ if(url)return 'Only the address was checked. The page and its downloads were not inspected.';
+ return score(r)?'Review the indicators below in context and verify where the file came from.':'No known indicators appeared in the checks performed. The file may still contain risks.';
+}
+function explainResult(r){
+ const box=el('section',undefined,'reasonbox');
+ box.append(el('h3','What this means'),el('p',guideFor(r)));
+ if(!r.unscorable){
+  const d=scoreDetails(r),limit=r.size===null?70:60;
+  const points=d.raw===d.total?d.total+' points':d.raw+' raw points reduced to '+d.total+' after limits';
+  box.append(el('small',points+'. The score reflects the indicators found. It is not a probability.'));
+  if(!r.findings.has('eicar')&&!hasIntelligenceMatch(r))box.append(el('small','Suspicious starts at 20 points. Likely malicious starts at '+limit+'.'));
+ }
+ return box;
+}
+function dashboardCounts(added){
+ $('dashall').textContent=session.length;
+ $('dashalerts').textContent=session.filter(x=>x.alert).length;
+ $('dashlimited').textContent=overviewCounts.incomplete;
+ $('dashrejected').textContent=overviewCounts.unscored;
+ const visible=session.filter(x=>!x.card.hidden);
+ $('matches').textContent=visible.length+' of '+session.length+' reports shown';
+ $('resetview').disabled=!(($('filter').value||'all')!=='all'||$('reportsearch').value);
+ const jump=$('reportjump');
+ jump.disabled=!visible.length;
+ if(!added){
+  const placeholder=el('option','Choose a visible report');placeholder.value='';
+  jump.replaceChildren(placeholder);
+ }
+ for(const {r,card} of added?[added]:visible){
+  if(card.hidden)continue;
+  const i=session.findIndex(x=>x.card===card);
+  const row=el('option',(i+1)+' · '+verdict(r)+' · '+r.name.slice(0,72));
+  row.value=String(i);jump.append(row);
+ }
+ jump.value='';
+}
+function focusReport(node){
+ node.tabIndex=-1;
+ node.focus({preventScroll:true});node.scrollIntoView({block:'start'});
+}
+function resetReportView(filter='all'){
+ $('filter').value=filter;$('reportsearch').value='';refreshOverview();
+}
+function setupDashboard(){
+ $('exportpanel').addEventListener('toggle',()=>{if(!$('exportpanel').open)takeFull();});
+ if(location.protocol==='file:'&&$('apphome'))$('apphome').hidden=true;
+ refreshOverview();
+ for(const [id,key] of [['alertslink','alert'],['limitedlink','partial'],['rejectedlink','unscored'],['viewreports','all']]){
+  $(id).addEventListener('click',()=>{
+   $('historypanel').open=false;resetReportView(key);showView('reports');focusReport($('overview'));
+  });
+ }
+ $('historyjump').addEventListener('click',()=>{
+  showView('reports');$('historypanel').open=true;renderHistory();focusReport($('historypanel').querySelector('summary'));
+ });
+ $('reportsearch').addEventListener('input',()=>refreshOverview());
+ $('resetview').addEventListener('click',()=>resetReportView());
+ const jump=$('reportjump');
+ jump.addEventListener('change',()=>{
+  if(jump.value==='')return;
+  const item=session[Number(jump.value)];
+  if(item&&!item.card.hidden)focusReport(item.card);
+  jump.value='';
+ });
+ for(const id of ['historytype','historyorder'])$(id).addEventListener('change',renderHistory);
+}
 function refreshOverview(added=null){
+ const query=($('reportsearch').value||'').trim().toLowerCase();
  const filter=$('filter').value;
  if(!added||!added.r)overviewCounts={high:0,warn:0,incomplete:0,scored:0,unscored:0};
  const records=added&&added.r?[added]:session;
@@ -1692,17 +1870,19 @@ function refreshOverview(added=null){
   if(high)overviewCounts.high++;else if(risk)overviewCounts.warn++;
   if(limited)overviewCounts.incomplete++;
   card.hidden=filter==='alert'?!isAlert(r):filter==='risk'?!risk:filter==='high'?!high:filter==='partial'?!limited:filter==='unscored'?!rejected:false;
+  if(query&&!card.hidden)card.hidden=![r.name,/^[0-9a-f]{64}$/i.test(r.hash)?r.hash:''].some(v=>typeof v==='string'&&v.toLowerCase().includes(query));
  }
+ dashboardCounts(added?.r?added:null);
  $('countscored').textContent=overviewCounts.scored;
  $('countunscored').textContent=overviewCounts.unscored;
- $('emptyresults').textContent=session.length?'No results match this filter. Choose All results to see the session.':'Scan a file or check a URL to get started.';
+ $('emptyresults').textContent=session.length?'No reports match. Reset filters to see this session.':'Scan a file or check a URL to get started.';
  $('emptyresults').hidden=session.some(x=>!x.card.hidden);$('countall').textContent=session.length;$('counthigh').textContent=overviewCounts.high;$('countwarn').textContent=overviewCounts.warn;$('countpartial').textContent=overviewCounts.incomplete;for(const id of ['copyall','exportjson','exportcsv','exporttxt'])$(id).disabled=!session.length;
  const notice=discardedReports?'Showing the latest '+REPORT_LIMIT+' reports. '+discardedReports+' older report(s) were removed and are no longer available to export.':'This session keeps up to '+REPORT_LIMIT+' reports. Export reports you want to keep.';
  const retention=$('reportretention');if(retention.textContent!==notice)retention.textContent=notice;
 }
 // Shared summaries contain only fixed labels and derived numeric fields.
 function redactedRow(r){
- return {release:'V31.9 RC1',privacy:'Redacted',type:r.size===null?'URL':'File',
+ return {release:'V32.0 RC1',privacy:'Redacted',type:r.size===null?'URL':'File',
   score:r.unscorable?null:score(r),verdict:verdict(r),
   status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',
   limitCount:r.partial.size,coveragePercent:r.size>0&&Number.isFinite(r.inspectedBytes)?Math.floor(100*r.inspectedBytes/r.size):null};
@@ -1710,11 +1890,11 @@ function redactedRow(r){
 function takeFull(){const box=$('fullreport');const full=box.checked===true;box.checked=false;return full;}
 function shareText(r,full){return full?report(r):Object.entries(redactedRow(r)).map(([k,v])=>k+' — '+(v??'N/A')).join('\n');}
 function copyReports(items){const full=takeFull();return copyText(items.map(x=>shareText(x.r,full)).join('\n\n--------------------\n\n'));}
-function clearInputs(){ $('sourceurl').value='';$('urls').value='';takeFull();resetCopy(); }
+function clearInputs(){ $('reportsearch').value='';$('sourceurl').value='';$('urls').value='';takeFull();resetCopy(); }
 function exportReport(kind){
  if(!session.length)return;
  const full=takeFull();resetCopy();
- const row=({r})=>!full?redactedRow(r):({release:'V31.9 RC1',name:r.name,size:r.size,type:r.type,containerFormat:r.containerFormat||null,hash:r.hash,score:r.unscorable?null:score(r),status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',limits:JSON.stringify([...r.partial]),publicFeed:r.feed||null,feedSummary:r.feed?feedText(r.feed):'N/A',hashStatus:r.intelHashStatus||'N/A',ruleCount:r.intelRuleCount??0,hashCount:r.intelHashCount??0,verdict:verdict(r),evidence:evidence(r),scoring:r.unscorable?null:scoreDetails(r),contextNotes:[...(r.contextNotes||[])],partial:[...r.partial],findings:[...r.findings.values()],iocs:Object.fromEntries(Object.entries(r.iocs).map(([k,v])=>[k,[...v]])),entryMatches:r.entries.filter(x=>x.identity).map(x=>x.identity),entries:r.entries,zipSummary:zipSummary(r),executables:r.executables||[],android:r.android||[],mode:r.mode,inspectedBytes:r.inspectedBytes,hashedBytes:r.hashedBytes,elapsedMs:r.elapsedMs,hashEngine:r.hashEngine,byteEngine:r.byteEngine,sourceURL:r.sourceURL?.href||null,intelligence:{hashCount:r.intelHashCount??0,ruleCount:r.intelRuleCount??0,entriesChecked:r.intelEntriesChecked??0,hashStatus:r.intelHashStatus??'Not applicable'}});
+ const row=({r})=>!full?redactedRow(r):({release:'V32.0 RC1',name:r.name,size:r.size,type:r.type,containerFormat:r.containerFormat||null,hash:r.hash,score:r.unscorable?null:score(r),status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',limits:JSON.stringify([...r.partial]),publicFeed:r.feed||null,feedSummary:r.feed?feedText(r.feed):'N/A',hashStatus:r.intelHashStatus||'N/A',ruleCount:r.intelRuleCount??0,hashCount:r.intelHashCount??0,verdict:verdict(r),evidence:evidence(r),scoring:r.unscorable?null:scoreDetails(r),contextNotes:[...(r.contextNotes||[])],partial:[...r.partial],findings:[...r.findings.values()],iocs:Object.fromEntries(Object.entries(r.iocs).map(([k,v])=>[k,[...v]])),entryMatches:r.entries.filter(x=>x.identity).map(x=>x.identity),entries:r.entries,zipSummary:zipSummary(r),executables:r.executables||[],android:r.android||[],mode:r.mode,inspectedBytes:r.inspectedBytes,hashedBytes:r.hashedBytes,elapsedMs:r.elapsedMs,hashEngine:r.hashEngine,byteEngine:r.byteEngine,sourceURL:r.sourceURL?.href||null,intelligence:{hashCount:r.intelHashCount??0,ruleCount:r.intelRuleCount??0,entriesChecked:r.intelEntriesChecked??0,hashStatus:r.intelHashStatus??'Not applicable'}});
  const csv=x=>{let t=String(x??'');if(/^[\s]*[=+@-]|^[\t\r\n]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
  const cols=!full?Object.keys(redactedRow(session[0].r)):['name','size','type','containerFormat','hash','score','verdict','evidence','mode','inspectedBytes','hashedBytes','elapsedMs','contextNotes','status','limits','feedSummary','hashStatus','hashCount','ruleCount','release','entryMatches'];
  const parts=[];
@@ -1730,6 +1910,7 @@ function render(r){takeFull();
  if(r.unscorable)card.append(el('span',verdict(r),'badge medium'));else card.append(el('span',verdict(r),'badge '+((verdict(r)==='Antivirus test signature'||verdict(r)==='Unverified antivirus test marker')?'medium':s>=(r.size===null?70:60)?'high':s>=20||hasIntelligenceMatch(r)?'medium':'low')),el('span',s+'/100','badge'));
  if(!r.unscorable&&r.partial.size)card.append(el('span','Partially scanned','badge partial'));
  if(hasIntelligenceMatch(r))card.append(el('p','Intelligence match: exact identity match to a supplied indicator, not proof of malware. Review the list source even when the heuristic score is zero.','muted'));
+ card.append(explainResult(r));
  card.append(el('p','Evidence: '+evidence(r)+(r.contextNotes?.size?' · Static analysis notes below':''),'muted'));
  if(r.size!==null)card.append(el('p','Structural inspection: '+(r.partial.size?'limits reported below':'supported checks completed; not exhaustive')+' · '+r.entries.length+' container records','muted'));
  if(r.size!==null&&r.partial.size)card.append(el('p','Inspection incomplete. Even 100% raw byte coverage can leave embedded content unchecked. Review inspection limits below.'));
@@ -1763,7 +1944,13 @@ function render(r){takeFull();
  const full=session.length===REPORT_LIMIT;
  if(full){session.shift().card.remove();discardedReports++;}
  $('results').append(card);
- const entry={r,card};session.push(entry);refreshOverview(full?null:entry);
+ const nav=el('div',undefined,'two');
+ nav.append(button('Back to filters',()=>focusReport($('overview'))),button('Next report',()=>{
+  const next=session.slice(session.indexOf(entry)+1).find(x=>!x.card.hidden);
+  focusReport(next?.card||$('overview'));
+ }));
+ card.append(nav);
+ const entry={r,card,alert:isAlert(r)};session.push(entry);refreshOverview(full?null:entry);
  try{saveHistoryResult(r);}catch(e){/* optional history never blocks scanning */}
 }
 let busy=false;
@@ -2274,6 +2461,7 @@ let currentView='scan', historyItems=[], historyEnabled=false;
 const PREF_KEY='sentinelscan-ui-v19', LEGACY_HISTORY_KEY='sentinelscan-history-v19', HISTORY_KEY='sentinelscan-history-v24.1', HISTORY_LOCK='sentinelscan-history-v24.1';
 let historyReady=false,historyProblem='',historyQueue=Promise.resolve();
 function showView(name,scroll=true){
+ if(name!=='reports')$('fullreport').checked=false;
  if(!['scan','urls','reports','settings'].includes(name))return;
  currentView=name;
  for(const view of ['scan','urls','reports','settings'])$('view-'+view).hidden=view!==name;
@@ -2294,7 +2482,12 @@ function redactHistory(){
   writeHistory(next);localStorage.removeItem(LEGACY_HISTORY_KEY);syncHistory(next);
  });
 }
-function renderHistory(){const count=historyItems.filter(oldLabel).length;$('historyredact').disabled=!historyReady||!count;const target=$('historylist');target.replaceChildren();$('historystatus').textContent=historyProblem|| (historyEnabled?'History is on · '+historyItems.length+' saved summaries · '+count+' older labels.':'History is off.');if(!$('historypanel').open)return;for(const h of historyItems){const row=el('div',undefined,'historyrow');row.append(el('strong',h.name),el('small',new Date(h.time).toLocaleString()+' · '+h.verdict+' · '+h.score+'/100'+(h.coverage===null?'':' · '+h.coverage+'% raw coverage')));target.append(row);}}
+function renderHistory(){const count=historyItems.filter(oldLabel).length;$('historyredact').disabled=!historyReady||!count;const target=$('historylist');target.replaceChildren();$('historystatus').textContent=historyProblem|| (historyEnabled?'History is on · '+historyItems.length+' saved summaries · '+count+' older labels.':'History is off.');if(!$('historypanel').open)return;
+ const type=$('historytype').value,order=$('historyorder').value;
+ const rows=historyItems.filter(h=>type==='older'?!['File','URL'].includes(h.name):!type||type==='all'||h.name===type);
+ rows.sort((a,b)=>order==='old'?a.time-b.time:order==='score'?b.score-a.score||b.time-a.time:b.time-a.time);
+ $('historycount').textContent=rows.length+' of '+historyItems.length+' saved summaries';
+ for(const h of rows){const row=el('div',undefined,'historyrow');row.append(el('strong',h.name),el('small',new Date(h.time).toLocaleString()+' · '+h.verdict+' · '+h.score+'/100'+(h.coverage===null?'':' · '+h.coverage+'% raw coverage')));target.append(row);}}
 function validHistory(items){return Array.isArray(items)?items.filter(h=>h&&typeof h.name==='string'&&h.name.length<=500&&Number.isFinite(h.time)&&typeof h.verdict==='string'&&h.verdict.length<=100&&Number.isFinite(h.score)&&(h.coverage===null||typeof h.coverage==='string')).slice(0,100):[];}
 function readHistory(){const raw=localStorage.getItem(HISTORY_KEY);if(raw===null)return null;const v=JSON.parse(raw);if(!v||typeof v.enabled!=='boolean'||typeof v.revision!=='string'||!/^[-0-9a-f]{36}$/.test(v.revision)||!Array.isArray(v.items))throw Error('Invalid history record');return {enabled:v.enabled,revision:v.revision,items:v.enabled?validHistory(v.items):[]};}
 function writeHistory(v){localStorage.setItem(HISTORY_KEY,JSON.stringify(v));}
@@ -2328,7 +2521,7 @@ function setupV19(){
  $('historyclear').addEventListener('click',()=>{historyTask(()=>{const v=readHistory();if(!v)throw Error('History storage was removed');const next=nextHistory(v,v.enabled);writeHistory(next);localStorage.removeItem(LEGACY_HISTORY_KEY);syncHistory(next);});});
  for(const b of document.querySelectorAll('#navigation [data-view]'))b.addEventListener('click',()=>showView(b.dataset.view));
  for(const b of document.querySelectorAll('[data-mode]'))b.addEventListener('click',()=>{if(busy)return;$('scanmode').value=b.dataset.mode;updateMode();});
- $('viewreports').addEventListener('click',()=>showView('reports'));
+ 
  if('webkitdirectory' in $('folderfiles')){$('folderwrap').hidden=false;$('folderfiles').addEventListener('change',e=>{const files=Array.from(e.target.files||[]);e.target.value='';runFiles(files);});}
  $('navigation').hidden=false;showView('scan',false);syncModes();
 }
@@ -2385,7 +2578,7 @@ function startup(){
  $('accuracy').addEventListener('click',accuracyCheck);$('test').addEventListener('click',selfTest);$('benchmark').addEventListener('click',benchmark);for(const kind of ['json','csv','txt'])$('export'+kind).addEventListener('click',()=>{try{exportReport(kind);}catch(e){showError(e);}});$('scanmode').addEventListener('change',updateMode);updateMode();
  try{$('engine').textContent=prepareWorker()?'Background scanning available (local worker with fallback).':'Using cooperative local scanning.';}catch(e){$('engine').textContent='Using cooperative local scanning.';}
  try{setupProtect();}catch(e){statusLine('hashstatus','warn','Optional self-protect setup incomplete: '+e.message);}
- try{setupV19();setupLayoutChecks();}catch(e){showError(e);}
+ try{setupV19();setupLayoutChecks();setupDashboard();}catch(e){showError(e);}
  $('nojs').hidden=true;
  restoreIntelDB();
 }
