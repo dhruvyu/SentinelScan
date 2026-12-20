@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>SentinelScan V32.0 RC1 — local static file scanner</title>
+<title>SentinelScan V32.1 RC1 — local static file scanner</title>
 <style>
 :root{color-scheme:dark;--bg:#10141b;--panel:#1b2330;--line:#374354;--text:#edf2f8;--muted:#b4c0cf;--accent:#92c8ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:16px}h1{font-size:1.75rem;margin:8px 0}h2{font-size:1.2rem;margin:0 0 10px}h3{font-size:1rem;margin:16px 0 6px}p{margin:8px 0}.panel,article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;overflow-wrap:anywhere}.muted,small{color:var(--muted)}button,input,textarea{font:inherit;color:inherit}button,input[type=file],textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:9px;padding:10px;background:#111923}button{background:#253b55;color:var(--text);cursor:pointer;margin:6px 0}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input::file-selector-button{font:inherit;padding:9px;border:0;border-radius:6px;background:#365475;color:white;margin-right:8px}textarea{resize:vertical}label{display:block;margin:6px 0}.banner{background:#49292c;border:1px solid #ed9097;padding:12px;border-radius:9px;white-space:pre-wrap}.badge{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:4px 8px;font-weight:700;margin:3px 4px 3px 0}.low{color:#c1d0df}.medium{color:#ffd080}.high{color:#ffa0a0}.partial{color:#ffd080}progress{width:100%;height:12px;accent-color:var(--accent)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;margin:6px 0}ul{padding-left:22px}li{margin:5px 0}details{margin:12px 0}summary{cursor:pointer;padding:8px 0}#drop{border:2px dashed var(--line);padding:14px;border-radius:10px;margin-top:12px}#drop.over{border-color:var(--accent)}[hidden]{display:none!important}
@@ -126,14 +126,36 @@ main{max-width:1060px;padding-top:12px}
  #view-scan #activitypanel{order:2}
  #view-scan:has(#progress:not([hidden])) #activitypanel{order:-1}
 }
+
+.reportheading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.reportheading h2{margin:0}
+#firstmatch{width:auto;min-height:46px;padding:8px 14px;margin:0;font-size:.9rem}
+@media(max-width:37em){
+ .hero>.eyebrow,.pickarea svg{display:none}
+ .hero h2{margin:0}
+ .hero h2+p{margin:4px 0 12px}
+ .hero .modepicker{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .hero .modepicker button{display:block;min-height:52px;padding:8px 1px;text-align:center;font-size:.92rem}
+ .hero .modepicker button small{display:none}
+ .hero .modepicker button[aria-pressed=true] strong::before{content:none}
+ .hero .modepicker button[aria-pressed=true]{box-shadow:inset 0 -4px var(--accent)}
+ #modeinfo{margin:10px 0}
+ .hero .pickarea{padding:10px}
+ .hero .pickarea label{margin:0 0 6px}
+ #files{margin:0}
+ #summarybar div{padding:6px 8px}
+ #summarybar strong{font-size:1.18rem}
+}
+@media(max-width:19em){.hero .modepicker{grid-template-columns:1fr}}
+@media(pointer:coarse) and (hover:none){#drop{display:none}}
 </style>
 </head>
 <body>
 <main>
-<header class="masthead"><div class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3 28 8v8c0 7-5 11-12 14C9 27 4 23 4 16V8z"/><path d="m10 16 4 4 8-9"/></svg></div><div><h1>SentinelScan <small>V32.0 RC1</small></h1></div><p class="privacyline">● Local analysis · No uploads</p></header>
+<header class="masthead"><div class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3 28 8v8c0 7-5 11-12 14C9 27 4 23 4 16V8z"/><path d="m10 16 4 4 8-9"/></svg></div><div><h1>SentinelScan <small>V32.1 RC1</small></h1></div><p class="privacyline">● Local analysis · No uploads</p></header>
 <div id="nojs" class="banner">JavaScript is not running. Open this HTML file in a browser that permits JavaScript. A file preview or blocked scripts may prevent scanning.</div>
 <div id="error" class="banner" role="alert" hidden></div>
-<div class="statusbar"><p id="status" role="status" aria-live="polite">Ready.</p></div><div class="view" id="view-scan"><section class="panel hero"><span class="eyebrow">FILE SCANNER</span><h2>Scan your files</h2><p class="muted">Choose a mode, then select files to scan on this device.</p>
+<div class="statusbar"><p id="status" role="status" aria-live="polite">Ready.</p></div><div class="view" id="view-scan"><section class="panel hero"><span class="eyebrow">FILE SCANNER</span><h2>Scan your files</h2><p class="muted">Choose a mode, then select files.</p>
 <div class="modepicker" aria-label="Scan mode shortcuts"><button type="button" data-mode="quick"><strong>Quick</strong><small>Fast samples</small></button><button type="button" data-mode="balanced"><strong>Balanced</strong><small>Recommended</small></button><button type="button" data-mode="deep"><strong>Deep</strong><small>All raw bytes</small></button></div>
 <p id="modeinfo" class="muted" aria-live="polite">Balanced reads the full file for hashing and inspects up to 16 MiB of raw content.</p>
 <div class="pickarea"><svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 11V5h7m10 0h7v6M4 21v6h7m10 0h7v-6M12 10h6l3 3v9h-9zm6 0v4h3M7 17h18"/></svg><label for="files">Choose one or more files</label>
@@ -177,10 +199,10 @@ main{max-width:1060px;padding-top:12px}
 <p class="muted">Uses a limited domain suffix and brand list; spelling similarities are not proof of phishing.</p>
 </section>
 </div><div class="view" id="view-reports"><details class="panel" id="historypanel"><summary>Local scan history</summary><label><input id="historyopt" type="checkbox"> Save result summaries on this browser</label><p class="muted">Off by default. New summaries save only File or URL, time, verdict, score and coverage. Up to 100 records are shared across versions using this storage key on the same browser origin. Older versions can still save names and URLs. Close them before removing old labels. Erasing or turning history off deletes all shared records. Storage and Web Locks are required.</p><button type="button" id="historyredact" disabled>Remove old names and URLs</button><p id="historystatus"  role="status">History is off.</p><div class="reporttools"><label>Summary type<select id="historytype"><option value="all">All summaries</option><option value="File">Files</option><option value="URL">URLs</option><option value="older">Earlier labels</option></select></label><label>Sort by<select id="historyorder"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="score">Highest score</option></select></label></div><p class="muted" id="historycount"></p><div id="historylist"></div><button id="historyclear" type="button">Erase history</button></details><section class="panel" id="overview">
-<span class="eyebrow">CURRENT SESSION</span><h2>Scan reports</h2><div id="summarybar">
+<span class="eyebrow">CURRENT SESSION</span><div class="reportheading"><h2>Scan reports</h2><button type="button" id="firstmatch" disabled>First match ↓</button></div><div id="summarybar">
 <div><strong id="countall">0</strong>Results</div><div><strong id="counthigh">0</strong>Likely malicious</div><div><strong id="countwarn">0</strong>Other indicators</div><div><strong id="countpartial">0</strong>Partially scanned</div>
 <div><strong id="countscored">0</strong>URLs scored</div><div><strong id="countunscored">0</strong>URLs not scored</div>
-</div><div class="reporttools"><label>Search reports<input type="search" id="reportsearch" maxlength="256" placeholder="Name, URL or SHA-256" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>Show results<select id="filter"><option value="all">All results</option><option value="alert">Suspicious or higher</option><option value="risk">With indicators</option><option value="high">Likely malicious</option><option value="partial">Partially scanned</option><option value="unscored">URLs not scored</option></select></label></div>
+</div><div class="reporttools"><label>Search reports<input type="search" id="reportsearch" enterkeyhint="go" maxlength="256" placeholder="Name, URL or SHA-256" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>Show results<select id="filter"><option value="all">All results</option><option value="alert">Suspicious or higher</option><option value="risk">With indicators</option><option value="high">Likely malicious</option><option value="partial">Partially scanned</option><option value="unscored">URLs not scored</option></select></label></div>
 <div class="reporttools"><label>Jump to report<select id="reportjump" disabled><option value="">Choose a visible report</option></select></label><button type="button" id="resetview" disabled>Reset filters</button></div>
 <p id="matches" role="status">0 of 0 reports shown</p>
 <details id="exportpanel"><summary>Filter guide, export and clear</summary><p class="muted">Suspicious or higher shows the Suspicious and Likely malicious verdicts. Choose With indicators to include lower scores, test markers and intelligence matches.</p>
@@ -1719,7 +1741,7 @@ function entryIdentity(x){
  const m=x.identity;
  return m?' · #'+m.entry+' · '+m.source+' · '+m.label+' · SHA-256 '+m.sha256:'';
 }
-function report(r){return [r.name,'SentinelScan V32.0 RC1',...(r.feed?[feedText(r.feed)]:[]),'Type: '+r.type+(r.containerFormat?' ('+r.containerFormat+')':''),...(r.size===null?[]:['Size: '+r.size+' bytes','SHA-256: '+r.hash,...(r.inspectedBytes!==undefined?['Scan mode: '+r.mode,'Raw bytes inspected: '+r.inspectedBytes+' / '+r.size,'Bytes hashed: '+r.hashedBytes,'Scan duration: '+r.elapsedMs+' ms','Hash engine: '+r.hashEngine]:[]),...(r.sourceURL?['Original page URL (user supplied): '+r.sourceURL.href]:[])]),'Verdict: '+verdict(r),r.unscorable?'No score assigned':'Heuristic score (not probability): '+score(r)+'/100','Evidence: '+evidence(r),...(hasIntelligenceMatch(r)?['Intelligence match: supplied list assertion; not independent proof of malware. Review provenance even when heuristic score is zero.']:[]),...scoreDetails(r).notes,...(r.contextNotes?.size?['Static analysis notes:',...r.contextNotes]:[]),...(zipSummary(r)?[zipSummary(r)]:[]),...(r.partial.size?['Partially scanned:',...r.partial]:[]),...(intelDescription(r)?[intelDescription(r)]:[]),'Findings:',...([...r.findings.values()].map(x=>'+'+x.weight+' '+x.reason)),...(r.findings.size?[]:['No weighted findings']),iocText(r),...(r.executables?.length?['Executable metadata (not signature verification):',executableText(r)]:[]),...(r.android?.length?['Android package metadata:',androidText(r)]:[]),...(r.entries.length?['Container entries and streams:',...r.entries.map(x=>x.name+' | '+x.size+' bytes | '+x.status+entryEvidence(x))]:[]),'Static heuristics only; not a replacement for antivirus.'].join('\n');}
+function report(r){return [r.name,'SentinelScan V32.1 RC1',...(r.feed?[feedText(r.feed)]:[]),'Type: '+r.type+(r.containerFormat?' ('+r.containerFormat+')':''),...(r.size===null?[]:['Size: '+r.size+' bytes','SHA-256: '+r.hash,...(r.inspectedBytes!==undefined?['Scan mode: '+r.mode,'Raw bytes inspected: '+r.inspectedBytes+' / '+r.size,'Bytes hashed: '+r.hashedBytes,'Scan duration: '+r.elapsedMs+' ms','Hash engine: '+r.hashEngine]:[]),...(r.sourceURL?['Original page URL (user supplied): '+r.sourceURL.href]:[])]),'Verdict: '+verdict(r),r.unscorable?'No score assigned':'Heuristic score (not probability): '+score(r)+'/100','Evidence: '+evidence(r),...(hasIntelligenceMatch(r)?['Intelligence match: supplied list assertion; not independent proof of malware. Review provenance even when heuristic score is zero.']:[]),...scoreDetails(r).notes,...(r.contextNotes?.size?['Static analysis notes:',...r.contextNotes]:[]),...(zipSummary(r)?[zipSummary(r)]:[]),...(r.partial.size?['Partially scanned:',...r.partial]:[]),...(intelDescription(r)?[intelDescription(r)]:[]),'Findings:',...([...r.findings.values()].map(x=>'+'+x.weight+' '+x.reason)),...(r.findings.size?[]:['No weighted findings']),iocText(r),...(r.executables?.length?['Executable metadata (not signature verification):',executableText(r)]:[]),...(r.android?.length?['Android package metadata:',androidText(r)]:[]),...(r.entries.length?['Container entries and streams:',...r.entries.map(x=>x.name+' | '+x.size+' bytes | '+x.status+entryEvidence(x))]:[]),'Static heuristics only; not a replacement for antivirus.'].join('\n');}
 let copyGeneration=0;
 function resetCopy(){copyGeneration++;$('copybox').hidden=true;$('manual').value='';}
 async function copyText(t){resetCopy();const generation=copyGeneration;try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(t);if(generation!==copyGeneration)return;$('status').textContent='Copied to clipboard.';}catch(e){if(generation!==copyGeneration)return;$('copybox').hidden=false;$('manual').value=t;$('manual').scrollIntoView({block:'center'});$('manual').focus();$('manual').select();}}
@@ -1815,6 +1837,7 @@ function dashboardCounts(added){
  $('resetview').disabled=!(($('filter').value||'all')!=='all'||$('reportsearch').value);
  const jump=$('reportjump');
  jump.disabled=!visible.length;
+ $('firstmatch').disabled=!visible.length;
  if(!added){
   const placeholder=el('option','Choose a visible report');placeholder.value='';
   jump.replaceChildren(placeholder);
@@ -1835,6 +1858,16 @@ function resetReportView(filter='all'){
  $('filter').value=filter;$('reportsearch').value='';refreshOverview();
 }
 function setupDashboard(){
+ function firstMatch(){
+  const entry=session.find(item=>!item.card.hidden);
+  if(entry)focusReport(entry.card);
+ }
+ $('firstmatch').addEventListener('click',firstMatch);
+ $('reportsearch').addEventListener('keydown',event=>{
+  if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){
+   event.preventDefault();firstMatch();
+  }
+ });
  $('exportpanel').addEventListener('toggle',()=>{if(!$('exportpanel').open)takeFull();});
  if(location.protocol==='file:'&&$('apphome'))$('apphome').hidden=true;
  refreshOverview();
@@ -1882,7 +1915,7 @@ function refreshOverview(added=null){
 }
 // Shared summaries contain only fixed labels and derived numeric fields.
 function redactedRow(r){
- return {release:'V32.0 RC1',privacy:'Redacted',type:r.size===null?'URL':'File',
+ return {release:'V32.1 RC1',privacy:'Redacted',type:r.size===null?'URL':'File',
   score:r.unscorable?null:score(r),verdict:verdict(r),
   status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',
   limitCount:r.partial.size,coveragePercent:r.size>0&&Number.isFinite(r.inspectedBytes)?Math.floor(100*r.inspectedBytes/r.size):null};
@@ -1894,7 +1927,7 @@ function clearInputs(){ $('reportsearch').value='';$('sourceurl').value='';$('ur
 function exportReport(kind){
  if(!session.length)return;
  const full=takeFull();resetCopy();
- const row=({r})=>!full?redactedRow(r):({release:'V32.0 RC1',name:r.name,size:r.size,type:r.type,containerFormat:r.containerFormat||null,hash:r.hash,score:r.unscorable?null:score(r),status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',limits:JSON.stringify([...r.partial]),publicFeed:r.feed||null,feedSummary:r.feed?feedText(r.feed):'N/A',hashStatus:r.intelHashStatus||'N/A',ruleCount:r.intelRuleCount??0,hashCount:r.intelHashCount??0,verdict:verdict(r),evidence:evidence(r),scoring:r.unscorable?null:scoreDetails(r),contextNotes:[...(r.contextNotes||[])],partial:[...r.partial],findings:[...r.findings.values()],iocs:Object.fromEntries(Object.entries(r.iocs).map(([k,v])=>[k,[...v]])),entryMatches:r.entries.filter(x=>x.identity).map(x=>x.identity),entries:r.entries,zipSummary:zipSummary(r),executables:r.executables||[],android:r.android||[],mode:r.mode,inspectedBytes:r.inspectedBytes,hashedBytes:r.hashedBytes,elapsedMs:r.elapsedMs,hashEngine:r.hashEngine,byteEngine:r.byteEngine,sourceURL:r.sourceURL?.href||null,intelligence:{hashCount:r.intelHashCount??0,ruleCount:r.intelRuleCount??0,entriesChecked:r.intelEntriesChecked??0,hashStatus:r.intelHashStatus??'Not applicable'}});
+ const row=({r})=>!full?redactedRow(r):({release:'V32.1 RC1',name:r.name,size:r.size,type:r.type,containerFormat:r.containerFormat||null,hash:r.hash,score:r.unscorable?null:score(r),status:r.unscorable?'unscorable':r.partial.size?'limited':'no reported limits',limits:JSON.stringify([...r.partial]),publicFeed:r.feed||null,feedSummary:r.feed?feedText(r.feed):'N/A',hashStatus:r.intelHashStatus||'N/A',ruleCount:r.intelRuleCount??0,hashCount:r.intelHashCount??0,verdict:verdict(r),evidence:evidence(r),scoring:r.unscorable?null:scoreDetails(r),contextNotes:[...(r.contextNotes||[])],partial:[...r.partial],findings:[...r.findings.values()],iocs:Object.fromEntries(Object.entries(r.iocs).map(([k,v])=>[k,[...v]])),entryMatches:r.entries.filter(x=>x.identity).map(x=>x.identity),entries:r.entries,zipSummary:zipSummary(r),executables:r.executables||[],android:r.android||[],mode:r.mode,inspectedBytes:r.inspectedBytes,hashedBytes:r.hashedBytes,elapsedMs:r.elapsedMs,hashEngine:r.hashEngine,byteEngine:r.byteEngine,sourceURL:r.sourceURL?.href||null,intelligence:{hashCount:r.intelHashCount??0,ruleCount:r.intelRuleCount??0,entriesChecked:r.intelEntriesChecked??0,hashStatus:r.intelHashStatus??'Not applicable'}});
  const csv=x=>{let t=String(x??'');if(/^[\s]*[=+@-]|^[\t\r\n]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
  const cols=!full?Object.keys(redactedRow(session[0].r)):['name','size','type','containerFormat','hash','score','verdict','evidence','mode','inspectedBytes','hashedBytes','elapsedMs','contextNotes','status','limits','feedSummary','hashStatus','hashCount','ruleCount','release','entryMatches'];
  const parts=[];
